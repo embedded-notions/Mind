@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Recover — Understanding Manipulation &amp; Healing</title>
+  <title>Recover — Heal &amp; Thrive as you are</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -132,12 +133,6 @@
         <button data-nav="library" onclick="navigateTo('library')" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all">Study Library</button>
         <button data-nav="checklists" onclick="navigateTo('checklists')" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all">Phase Checklists</button>
       </nav>
-
-      <!-- Quick Exit Safety Button -->
-      <button onclick="quickExit()" title="Immediately leaves this page" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white text-xs sm:text-sm font-semibold shadow-sm transition-all active:scale-95">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
-        <span>Quick Exit</span>
-      </button>
     </div>
   </header>
 
@@ -148,7 +143,6 @@
         <svg class="w-3.5 h-3.5 text-sage-500 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
         <span><strong>Private &amp; Local:</strong> Notes &amp; checklists stay only inside this browser.</span>
       </div>
-      <span class="text-sage-600 hidden sm:inline">Double-press <kbd class="px-1.5 py-0.5 rounded bg-white border border-sage-200 font-mono text-[10px]">Esc</kbd> for Quick Exit</span>
     </div>
   </div>
 
@@ -314,7 +308,6 @@
   <footer class="border-t border-cream-200 bg-cream-100/60 mt-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slateink-500">
       <p class="text-center sm:text-left"><strong>Recover</strong> — Educational support, not a substitute for professional care.</p>
-      <button onclick="quickExit()" class="text-terracotta-600 hover:underline font-medium">Quick Exit →</button>
     </div>
   </footer>
 
@@ -516,21 +509,7 @@
       runCycle();
     }
 
-    /* 6. QUICK EXIT */
-    function quickExit() {
-      try { window.location.replace('https://www.weather.com'); }
-      catch (e) { window.location.href = 'https://www.google.com'; }
-    }
-    let lastEscTime = 0;
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        const now = Date.now();
-        if (now - lastEscTime < 650) quickExit();
-        lastEscTime = now;
-      }
-    });
-
-    /* 7. NAVIGATION & RENDERING */
+    /* 6. NAVIGATION & RENDERING */
     function navigateTo(view) {
       appState.activeView = view;
       ['home', 'library', 'checklists'].forEach(v => {
