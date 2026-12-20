@@ -1,0 +1,800 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recover — Understanding Manipulation &amp; Healing</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: { 50: '#FCFBF7', 100: '#F7F4EC', 200: '#EFEAE0', 300: '#E2DACB' },
+            sage: { 50: '#F2F6F3', 100: '#E2EBE4', 200: '#C5D8C9', 300: '#9FBEA6', 400: '#78A081', 500: '#598263', 600: '#46684E', 700: '#37533E', 800: '#2A4030' },
+            terracotta: { 50: '#FBF3EF', 100: '#F5E1D6', 200: '#EBC2AE', 400: '#D48361', 500: '#C46C48', 600: '#A55534' },
+            slateink: { 400: '#7B8480', 500: '#5E6864', 600: '#46504C', 700: '#323A37', 800: '#222826' }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            hand: ['Caveat', 'cursive'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .accordion-content { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.28s ease-out; }
+    .accordion-item[data-open="true"] .accordion-content { grid-template-rows: 1fr; }
+    .accordion-inner { overflow: hidden; }
+    .accordion-chevron { transition: transform 0.25s ease; }
+    .accordion-item[data-open="true"] .accordion-chevron { transform: rotate(180deg); }
+
+    /* Side Drawer Transition */
+    #side-drawer { transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+    #drawer-backdrop { transition: opacity 0.25s ease; }
+
+    /* Breathing Circle Animation */
+    .breath-circle { transition: transform 4s ease-in-out, opacity 1s ease; }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F7F4EC; }
+    ::-webkit-scrollbar-thumb { background: #C5D8C9; border-radius: 9999px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .check-pop { transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease; }
+    .check-pop:active { transform: scale(0.92); }
+  </style>
+</head>
+<body class="bg-cream-50 text-slateink-700 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ===================== SLIDE-OUT SIDE MENU (MOBILE & TABLET) ===================== -->
+  <div id="drawer-backdrop" onclick="closeDrawer()" class="fixed inset-0 z-50 bg-slateink-800/35 backdrop-blur-sm opacity-0 pointer-events-none"></div>
+  <aside id="side-drawer" class="fixed top-0 left-0 z-50 h-full w-80 max-w-[85vw] bg-cream-50 border-r border-cream-200 shadow-2xl transform -translate-x-full flex flex-col">
+    <div class="p-5 border-b border-cream-200 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-sage-500 text-cream-50 flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 10.5C10.5 6.5 5.5 4.5 3.5 7.5C2 9.8 4.2 13 8.5 13C6.5 14 4.5 16 5.5 18.2C6.8 20.5 10.5 18.5 12 14.5Z" fill="#FBF3EF" fill-opacity="0.28"/>
+            <path d="M12 10.5C13.5 6.5 18.5 4.5 20.5 7.5C22 9.8 19.8 13 15.5 13C17.5 14 19.5 16 18.5 18.2C17.2 20.5 13.5 18.5 12 14.5Z" fill="#EBC2AE" fill-opacity="0.32"/>
+            <path d="M12 8.5V16.5" stroke-width="1.8"/>
+            <path d="M11 7.2L9.5 5M13 7.2L14.5 5" stroke-width="1.3"/>
+          </svg>
+        </div>
+        <span class="font-serif font-semibold text-base text-slateink-800">Recover</span>
+      </div>
+      <button onclick="closeDrawer()" class="p-1.5 rounded-lg text-slateink-500 hover:bg-cream-200" aria-label="Close menu">✕</button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-4 space-y-6">
+      <div>
+        <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slateink-400 mb-2">Main</p>
+        <button onclick="navigateTo('home'); closeDrawer();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slateink-700 hover:bg-sage-50 hover:text-sage-700 transition-colors">
+          <span>🌿</span><span>Begin Again</span>
+        </button>
+      </div>
+
+      <div>
+        <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slateink-400 mb-2">6 Study Sections</p>
+        <div id="drawer-study-links" class="space-y-1"></div>
+      </div>
+
+      <div>
+        <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slateink-400 mb-2">Phase Checklists</p>
+        <div class="space-y-1">
+          <button onclick="openChecklistPhase('victim'); closeDrawer();" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-slateink-700 hover:bg-terracotta-50 transition-colors"><span>🕯️</span><span>Identify</span></button>
+          <button onclick="openChecklistPhase('survivor'); closeDrawer();" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-slateink-700 hover:bg-sage-50 transition-colors"><span>🌊</span><span>Stabilize</span></button>
+          <button onclick="openChecklistPhase('thrive'); closeDrawer();" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-slateink-700 hover:bg-sage-50 transition-colors"><span>🪷</span><span>Thrive</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-4 border-t border-cream-200 space-y-2 bg-cream-100/60">
+      <button onclick="closeDrawer(); openResetModal(appState.activePhase);" class="w-full py-2 px-3 rounded-xl text-xs font-medium text-slateink-600 bg-white border border-cream-200 hover:border-terracotta-200 hover:text-terracotta-600 transition-colors">
+        Reset Saved Checklist Data
+      </button>
+      <p class="font-hand text-lg text-center text-sage-700">You are safe to take this one breath at a time.</p>
+    </div>
+  </aside>
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-40 bg-cream-50/95 backdrop-blur-md border-b border-cream-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <!-- Hamburger Button for Side Menu -->
+        <button onclick="openDrawer()" class="p-2 -ml-1 rounded-xl text-slateink-700 hover:bg-cream-200 transition-colors focus:outline-none" aria-label="Open side menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" /></svg>
+        </button>
+
+        <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+          <div class="w-9 h-9 rounded-xl bg-sage-500 text-cream-50 flex items-center justify-center shadow-sm group-hover:bg-sage-600 transition-colors">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 10.5C10.5 6.5 5.5 4.5 3.5 7.5C2 9.8 4.2 13 8.5 13C6.5 14 4.5 16 5.5 18.2C6.8 20.5 10.5 18.5 12 14.5Z" fill="#FBF3EF" fill-opacity="0.28"/>
+              <path d="M12 10.5C13.5 6.5 18.5 4.5 20.5 7.5C22 9.8 19.8 13 15.5 13C17.5 14 19.5 16 18.5 18.2C17.2 20.5 13.5 18.5 12 14.5Z" fill="#EBC2AE" fill-opacity="0.32"/>
+              <path d="M12 8.5V16.5" stroke-width="1.8"/>
+              <path d="M11 7.2L9.5 5M13 7.2L14.5 5" stroke-width="1.3"/>
+            </svg>
+          </div>
+          <div>
+            <span class="font-serif font-semibold text-lg tracking-tight text-slateink-800 block leading-none">Recover</span>
+            <span class="text-[11px] text-slateink-400 hidden sm:block mt-0.5">Private awareness &amp; healing guide</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Desktop Primary Nav -->
+      <nav class="hidden md:flex items-center gap-1 bg-cream-100 p-1 rounded-xl border border-cream-200">
+        <button data-nav="home" onclick="navigateTo('home')" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all">Begin Again</button>
+        <button data-nav="library" onclick="navigateTo('library')" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all">Study Library</button>
+        <button data-nav="checklists" onclick="navigateTo('checklists')" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all">Phase Checklists</button>
+      </nav>
+
+      <!-- Quick Exit Safety Button -->
+      <button onclick="quickExit()" title="Immediately leaves this page" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white text-xs sm:text-sm font-semibold shadow-sm transition-all active:scale-95">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
+        <span>Quick Exit</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Subtle Privacy Notice Banner -->
+  <div class="bg-sage-50 border-b border-sage-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-sage-700">
+      <div class="flex items-center gap-2">
+        <svg class="w-3.5 h-3.5 text-sage-500 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+        <span><strong>Private &amp; Local:</strong> Notes &amp; checklists stay only inside this browser.</span>
+      </div>
+      <span class="text-sage-600 hidden sm:inline">Double-press <kbd class="px-1.5 py-0.5 rounded bg-white border border-sage-200 font-mono text-[10px]">Esc</kbd> for Quick Exit</span>
+    </div>
+  </div>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+
+    <!-- ===================== VIEW: OVERVIEW / HOME ===================== -->
+    <section id="view-home" class="space-y-8">
+      <!-- Hero Card with Layered Sunrise Mountain SVG -->
+      <div class="bg-white rounded-3xl border border-cream-200 shadow-sm overflow-hidden">
+        <div class="grid lg:grid-cols-12 gap-0">
+          <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
+            <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-slateink-800 leading-tight mb-4">
+              Pause &amp; Process
+            </h1>
+            <div class="space-y-3.5 text-slateink-500 text-sm sm:text-base leading-relaxed mb-7 max-w-xl">
+              <p>Begin by taking the time and space to heal from everything that happened.</p>
+              <p>This is your safe space to be gentle and patient with yourself while you find your way forward.</p>
+              <p>Recover your sense of self that you lost along the way.</p>
+              <p class="font-hand text-2xl sm:text-3xl text-sage-700 pt-1">You can and you will.</p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="navigateTo('library')" class="px-5 py-3 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-medium text-sm shadow-sm transition-all active:scale-95">
+                Explore Study Library →
+              </button>
+              <button onclick="navigateTo('checklists')" class="px-5 py-3 rounded-xl bg-cream-100 hover:bg-cream-200 text-slateink-700 border border-cream-300 font-medium text-sm transition-all active:scale-95">
+                Open Checklists
+              </button>
+            </div>
+          </div>
+
+          <!-- Soothing Nature Illustration Panel -->
+          <div class="lg:col-span-5 bg-sage-50 p-6 sm:p-8 flex flex-col justify-between border-t lg:border-t-0 lg:border-l border-sage-100 relative overflow-hidden">
+            <svg viewBox="0 0 400 180" class="w-full h-36 sm:h-40 rounded-2xl mb-4" aria-hidden="true">
+              <rect width="400" height="180" rx="16" fill="#F7F4EC"/>
+              <circle cx="290" cy="62" r="34" fill="#F5E1D6"/>
+              <circle cx="290" cy="62" r="22" fill="#EBC2AE" opacity="0.7"/>
+              <path d="M0 135 Q90 80 190 125 T400 110 L400 180 L0 180 Z" fill="#C5D8C9" opacity="0.65"/>
+              <path d="M0 150 Q120 110 240 142 T400 130 L400 180 L0 180 Z" fill="#9FBEA6" opacity="0.7"/>
+              <path d="M0 165 Q160 138 300 162 T400 152 L400 180 L0 180 Z" fill="#598263" opacity="0.5"/>
+            </svg>
+            <div class="space-y-3" id="home-progress-snapshot"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive 4-4-6 Breathing Widget -->
+      <div class="bg-sage-50/80 rounded-3xl border border-sage-200 p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="text-center md:text-left max-w-md">
+          <span class="font-hand text-2xl text-sage-700 block mb-1">Take a gentle pause</span>
+          <h2 class="font-serif text-xl sm:text-2xl font-semibold text-slateink-800">4-4-6 Grounding Breath</h2>
+          <p class="text-sm text-slateink-500 mt-1.5">Feeling overwhelmed? Breathe in for 4s, hold for 4s, and exhale slowly for 6s to calm your nervous system.</p>
+          <button id="breath-toggle-btn" onclick="toggleBreathing()" class="mt-4 px-5 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-sm font-medium shadow-sm transition-all">
+            Start Breathing
+          </button>
+        </div>
+        <div class="relative w-40 h-40 flex items-center justify-center flex-shrink-0">
+          <div class="absolute inset-0 rounded-full bg-sage-200/50"></div>
+          <div id="breath-circle" class="breath-circle w-20 h-20 rounded-full bg-sage-400/70 flex items-center justify-center shadow-inner">
+            <span id="breath-label" class="text-xs font-semibold text-white text-center px-2">Ready</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-Phase Roadmap -->
+      <div>
+        <h2 class="font-serif text-2xl font-semibold text-slateink-800 mb-1">The 3-Phase Healing Roadmap</h2>
+        <p class="text-sm text-slateink-500 mb-5">Tap any phase to open its interactive checklist.</p>
+        <div class="grid md:grid-cols-3 gap-5">
+          <button onclick="openChecklistPhase('victim')" class="text-left group bg-white rounded-2xl border border-cream-200 hover:border-terracotta-200 p-6 shadow-sm hover:shadow-md transition-all">
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-terracotta-50 text-terracotta-600 border border-terracotta-100">Phase 1</span>
+              <span class="text-2xl">🕯️</span>
+            </div>
+            <h3 class="font-serif text-xl font-semibold text-slateink-800 mb-1">Identify</h3>
+            <p class="text-sm text-slateink-500 leading-relaxed">Spot red flags, trust your memory, and release self-blame.</p>
+          </button>
+
+          <button onclick="openChecklistPhase('survivor')" class="text-left group bg-white rounded-2xl border border-cream-200 hover:border-sage-300 p-6 shadow-sm hover:shadow-md transition-all">
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-sage-50 text-sage-700 border border-sage-200">Phase 2</span>
+              <span class="text-2xl">🌊</span>
+            </div>
+            <h3 class="font-serif text-xl font-semibold text-slateink-800 mb-1">Stabilize</h3>
+            <p class="text-sm text-slateink-500 leading-relaxed">Set firm boundaries, break trauma bonds, and protect your peace.</p>
+          </button>
+
+          <button onclick="openChecklistPhase('thrive')" class="text-left group bg-white rounded-2xl border border-cream-200 hover:border-sage-400 p-6 shadow-sm hover:shadow-md transition-all">
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-cream-100 text-sage-800 border border-sage-200">Phase 3</span>
+              <span class="text-2xl">🪷</span>
+            </div>
+            <h3 class="font-serif text-xl font-semibold text-slateink-800 mb-1">Thrive</h3>
+            <p class="text-sm text-slateink-500 leading-relaxed">Rebuild self-trust, welcome safe love, and reclaim your joy.</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- 6 Study Pillars -->
+      <div>
+        <div class="flex items-end justify-between mb-4">
+          <div>
+            <h2 class="font-serif text-2xl font-semibold text-slateink-800">The 6 Study Pillars</h2>
+            <p class="text-sm text-slateink-500 mt-0.5">Bite-sized, plain-language cards.</p>
+          </div>
+          <button onclick="navigateTo('library')" class="text-sm font-medium text-sage-600 hover:text-sage-700 hidden sm:inline">View all →</button>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" id="home-study-grid"></div>
+      </div>
+    </section>
+
+    <!-- ===================== VIEW: STUDY LIBRARY ===================== -->
+    <section id="view-library" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl border border-cream-200 p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+          <div>
+            <h1 class="font-serif text-2xl sm:text-3xl font-semibold text-slateink-800">Study Library</h1>
+            <p class="text-sm text-slateink-500 mt-1">Short comparisons &amp; grounding reminders.</p>
+          </div>
+          <div class="relative w-full md:w-80">
+            <svg class="w-4 h-4 text-slateink-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" /></svg>
+            <input id="library-search" type="text" placeholder="Search (e.g., gaslighting, DARVO)..." oninput="handleLibrarySearch(this.value)" class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-cream-50 border border-cream-300 focus:border-sage-400 focus:ring-2 focus:ring-sage-100 outline-none text-sm text-slateink-700" />
+            <button id="clear-search-btn" onclick="clearLibrarySearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slateink-400 hover:text-slateink-700">✕</button>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="library-category-tabs"></div>
+      </div>
+      <div id="library-results" class="space-y-4"></div>
+    </section>
+
+    <!-- ===================== VIEW: PHASE CHECKLISTS ===================== -->
+    <section id="view-checklists" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl border border-cream-200 p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="font-serif text-2xl sm:text-3xl font-semibold text-slateink-800">Phase Checklists</h1>
+            <p class="text-sm text-slateink-500 mt-1">Track your steps privately across each phase.</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-sage-700 bg-sage-50 border border-sage-200 px-3 py-2 rounded-xl w-fit">
+            <span class="w-2 h-2 rounded-full bg-sage-500"></span>
+            <span>Auto-saved locally</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 sm:gap-3 mt-6" id="checklist-phase-tabs"></div>
+      </div>
+      <div id="checklist-content" class="bg-white rounded-3xl border border-cream-200 p-5 sm:p-8 shadow-sm"></div>
+    </section>
+  </main>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slateink-800/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-cream-200 shadow-xl max-w-sm w-full p-6 space-y-4">
+      <h3 class="font-serif text-lg font-semibold text-slateink-800">Reset this checklist?</h3>
+      <p class="text-sm text-slateink-500 leading-relaxed">This clears checked items, custom steps, and notes for this phase only.</p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slateink-600 bg-cream-100 hover:bg-cream-200">Cancel</button>
+        <button id="confirm-reset-btn" class="px-4 py-2 rounded-xl text-sm font-medium text-white bg-terracotta-500 hover:bg-terracotta-600">Yes, reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-cream-200 bg-cream-100/60 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slateink-500">
+      <p class="text-center sm:text-left"><strong>Recover</strong> — Educational support, not a substitute for professional care.</p>
+      <button onclick="quickExit()" class="text-terracotta-600 hover:underline font-medium">Quick Exit →</button>
+    </div>
+  </footer>
+
+  <script>
+    /* 1. STUDY LIBRARY DATA */
+    const STUDY_SECTIONS = [
+      {
+        id: 'manipulation', title: 'Manipulation Tactics', shortTitle: 'Manipulation', icon: '🧩', badge: 'Everyday Red Flags',
+        description: 'Tools used to confuse your memory or shift blame onto you.',
+        items: [
+          { term: 'Gaslighting', summary: 'Making you doubt your own memory or sanity.', looksLike: 'They deny things they said or tell you that you are "too sensitive."', example: '"I never promised that. You always make up stories."', grounding: 'Your memory is real. Keep private notes with dates.' },
+          { term: 'Guilt-Tripping', summary: 'Using your kindness to control your choices.', looksLike: 'When you say no, they act deeply hurt or list past favors.', example: '"After all I did for you, you won’t give up your weekend?"', grounding: 'Saying no does not make you a bad person.' },
+          { term: 'Moving the Goalposts', summary: 'Changing the rules right after you meet them.', looksLike: 'You meet a demand, and they instantly find a new flaw.', example: '"Sure, you came home early, but now I don’t like your tone."', grounding: 'The goal isn’t resolution—it’s keeping you chasing approval.' },
+          { term: 'Love Bombing', summary: 'Overwhelming affection early on to build fast dependence.', looksLike: 'Grand promises and rushing commitment before trust is built.', example: '"You’re my soulmate. Let’s move in together right away."', grounding: 'Real care grows steadily and respects your pace.' },
+          { term: 'Silent Treatment', summary: 'Punishing you by withdrawing warmth and speech.', looksLike: 'Icing you out for days instead of asking for a calm break.', example: 'Ignoring you completely after you raise a concern.', grounding: 'Healthy space has a return time. Cold silence is control.' },
+          { term: 'Weaponized Incompetence', summary: 'Acting bad at simple tasks so you take over.', looksLike: 'Repeatedly "forgetting" basic shared chores.', example: '"I just don’t know how to use the washer like you do."', grounding: 'If they can learn work tasks, they can learn home tasks.' },
+          { term: 'DARVO', summary: 'Deny, Attack, and Reverse Victim and Offender.', looksLike: 'They deny harm, attack you, and act like the victim.', example: '"I didn’t yell! You’re the one attacking me."', grounding: 'Notice if you leave apologizing for your own reaction.' }
+        ]
+      },
+      {
+        id: 'propaganda', title: 'Propaganda Techniques', shortTitle: 'Propaganda', icon: '📢', badge: 'Persuasion & Control',
+        description: 'Persuasion tools used to bypass calm critical thinking.',
+        items: [
+          { term: 'Fear Mongering', summary: 'Exaggerating worst-case scenarios to force obedience.', looksLike: 'Warning terrible things will happen if you step away.', example: '"If you leave, nobody else will ever put up with you."', grounding: 'Pause and ask: is this fact, or fear steering me?' },
+          { term: 'Us vs. Them', summary: 'Creating a common enemy to isolate you.', looksLike: 'Painting friends or family as jealous or untrustworthy.', example: '"Your friends don’t want us happy. Just us against the world."', grounding: 'Healthy relationships welcome your support system.' },
+          { term: 'Repetition', summary: 'Repeating a lie until it feels true.', looksLike: 'Hearing the same harsh label every week.', example: 'Being told "you’re impossible" until you believe it.', grounding: 'Familiarity is not proof.' },
+          { term: 'Loaded Language', summary: 'Dramatic words used to trigger shame.', looksLike: 'Replacing neutral facts with extreme labels.', example: 'Calling a normal boundary "betrayal."', grounding: 'Strip away the drama and look at the plain facts.' },
+          { term: 'Bandwagon', summary: 'Claiming "everyone agrees" to outnumber you.', looksLike: 'Using vague group opinions to pressure you.', example: '"Everyone in the family thinks you’re overreacting."', grounding: 'Your feelings deserve respect even if others disagree.' },
+          { term: 'False Dilemma', summary: 'Forcing an unfair either/or choice.', looksLike: 'Removing all healthy middle ground.', example: '"Drop this right now, or we’re completely done."', grounding: 'Real life almost always has a third option.' }
+        ]
+      },
+      {
+        id: 'narcissistic', title: 'Narcissistic Patterns', shortTitle: 'Narcissistic', icon: '🪞', badge: 'Relationship Cycles',
+        description: 'Self-centered cycles built around image and control.',
+        items: [
+          { term: 'Grandiosity & Entitlement', summary: 'Expecting special treatment above others.', looksLike: 'Dominating talks and resenting your spotlight.', example: 'Getting angry when you need care on a big day.', grounding: 'Both people’s needs matter equally.' },
+          { term: 'Lack of Empathy', summary: 'Dismissing how their actions affect you.', looksLike: 'Changing the subject when you hurt or cry.', example: '"Well, imagine how hard MY week has been."', grounding: 'Believe consistent actions over sweet words.' },
+          { term: 'Idealize–Devalue–Discard', summary: 'Pedestal, criticism, then pulling away.', looksLike: 'Switching from adoration to coldness on repeat.', example: '"You’re perfect" turning into "Nothing is good enough."', grounding: 'The cycle reflects their pattern, not your worth.' },
+          { term: 'Triangulation', summary: 'Bringing a third person in to spark jealousy.', looksLike: 'Comparing you to an ex, friend, or family member.', example: '"My ex never complained about things like this."', grounding: 'Direct talks happen between two people.' },
+          { term: 'Hoovering', summary: 'Sucking you back in right as you pull away.', looksLike: 'Sudden apologies or fake emergencies after a boundary.', example: '"I finally see my mistakes—one more chance, please."', grounding: 'Real change is proven quietly over months.' },
+          { term: 'Projection', summary: 'Accusing you of what they are doing.', looksLike: 'Calling you dishonest while hiding secrets.', example: 'Accusing you of plotting when they are lying.', grounding: 'Sometimes an accusation is a confession.' }
+        ]
+      },
+      {
+        id: 'coercive', title: 'Coercive Control', shortTitle: 'Coercive Control', icon: '🔒', badge: 'Safety & Autonomy',
+        description: 'Patterns that shrink your freedom and independence.',
+        items: [
+          { term: 'Isolation', summary: 'Cutting you off from loved ones.', looksLike: 'Starting fights whenever you plan to see friends.', example: '"I don’t want your sister around us anymore."', grounding: 'Quietly reconnect with one trusted person.' },
+          { term: 'Surveillance', summary: 'Tracking your phone, messages, or location.', looksLike: 'Demanding passwords or questioning every minute.', example: '"Turn on your location 24/7 if you have nothing to hide."', grounding: 'Privacy is a basic human right.' },
+          { term: 'Financial Control', summary: 'Restricting money so leaving feels impossible.', looksLike: 'Hiding accounts or giving a strict allowance.', example: 'Demanding receipts for every grocery item.', grounding: 'Financial awareness is a step toward safety.' },
+          { term: 'Walking on Eggshells', summary: 'Unpredictable moods keeping you anxious.', looksLike: 'Constant tension about what will set them off.', example: 'Stomach dropping when keys turn in the door.', grounding: 'You deserve a home where you can exhale.' },
+          { term: 'Sleep Deprivation', summary: 'Keeping you tired so you can’t think clearly.', looksLike: 'Picking long arguments late at night.', example: 'Refusing to let you sleep until you agree.', grounding: 'Rest is essential for clear judgment.' }
+        ]
+      },
+      {
+        id: 'conditioning', title: 'Psychological Conditioning', shortTitle: 'Conditioning', icon: '🧠', badge: 'Why It’s Hard',
+        description: 'How the brain gets wired into confusing highs and lows.',
+        items: [
+          { term: 'Trauma Bond', summary: 'Cruelty mixed with sudden warmth creates craving.', looksLike: 'Relief after pain feels like intense love.', example: 'Cold days followed by one affectionate apology.', grounding: 'A trauma bond is brain chemistry, not true love.' },
+          { term: 'Emotional Triggers', summary: 'Body panics at neutral sounds or tones.', looksLike: 'A sigh or notification makes your heart race.', example: 'Jumping when anyone slightly raises their voice.', grounding: 'With safety, your nervous system can unlearn panic.' },
+          { term: 'Learned Helplessness', summary: 'Feeling stuck after past efforts failed.', looksLike: 'Thinking "nothing I do will make a difference."', example: 'Stopping dreams because everything felt exhausting.', grounding: 'Small daily choices rebuild your agency.' },
+          { term: 'Sunk Cost Fallacy', summary: 'Staying only because of past years invested.', looksLike: 'Fearing past time was "wasted" if you leave.', example: 'Holding on hoping month one returns.', grounding: 'Staying longer only spends future peace.' },
+          { term: 'Fawn Response', summary: 'Over-pleasing and apologizing to stay safe.', looksLike: 'Saying yes automatically to keep the calm.', example: 'Smiling and agreeing just to avoid tension.', grounding: 'Fawning was smart survival—you can pause before saying yes.' }
+        ]
+      },
+      {
+        id: 'attachment', title: 'Psychology of Attachment', shortTitle: 'Attachment', icon: '🤝', badge: 'Healing & Connection',
+        description: 'How we respond to closeness—and how to build security.',
+        items: [
+          { term: 'Secure Attachment', summary: 'Comfortable with closeness and calm repair.', looksLike: 'Shares needs openly and respects boundaries.', example: '"I’m upset, and I care about us. Let’s talk calmly."', grounding: 'Security is a learnable skill.' },
+          { term: 'Anxious Attachment', summary: 'Fears abandonment; seeks frequent reassurance.', looksLike: 'Over-analyzing text tones or silence.', example: 'Panicking when a reply takes longer than usual.', grounding: 'Silence does not automatically mean danger.' },
+          { term: 'Avoidant Attachment', summary: 'Pulls away to stay safe from hurt.', looksLike: 'Shutting down during emotional talks.', example: 'Leaving the room when talks get vulnerable.', grounding: 'Letting safe people close can feel safe over time.' },
+          { term: 'Disorganized Attachment', summary: 'Craves closeness yet fears it brings hurt.', looksLike: 'Push-pull feelings shaped by unpredictability.', example: 'Wanting comfort and wanting to run away at once.', grounding: 'Go slow. Consistency helps your body trust.' },
+          { term: 'Earned Security', summary: 'You are never locked into your past.', looksLike: 'Self-soothing and choosing consistent people.', example: 'Three slow breaths before reacting.', grounding: 'Built one honest boundary at a time.' }
+        ]
+      }
+    ];
+
+    /* 2. PHASE CHECKLISTS DEFAULT DATA */
+    const DEFAULT_CHECKLISTS = {
+      victim: {
+        id: 'victim', phaseLabel: 'Phase 1', title: 'Identify — Spot Patterns & Reality-Check',
+        subtitle: 'Clarity is your first shield.', encouragement: 'Noticing a pattern means you are waking up to the truth.',
+        items: [
+          { id: 'v1', text: 'I notice when a talk leaves me confused or apologizing unfairly.' },
+          { id: 'v2', text: 'I trust my gut—even when called "too sensitive."' },
+          { id: 'v3', text: 'I can name at least two manipulation tactics I experienced.' },
+          { id: 'v4', text: 'Someone else’s anger or control is their choice, not my fault.' },
+          { id: 'v5', text: 'I keep private, factual notes in a safe place.' },
+          { id: 'v6', text: 'I know at least one safe person or helpline I can trust.' }
+        ]
+      },
+      survivor: {
+        id: 'survivor', phaseLabel: 'Phase 2', title: 'Stabilize — Protect Your Peace',
+        subtitle: 'Shift from analyzing to grounding and protecting your energy.', encouragement: 'Small boundaries are huge victories.',
+        items: [
+          { id: 's1', text: 'I use brief, calm "Grey Rock" responses when provoked.' },
+          { id: 's2', text: 'I stop over-explaining to someone who refuses to listen.' },
+          { id: 's3', text: 'I recognize trauma bond cravings as brain chemistry.' },
+          { id: 's4', text: 'I have a quiet safety plan (documents, contacts, funds).' },
+          { id: 's5', text: 'I practice daily nervous system resets without guilt.' },
+          { id: 's6', text: 'I let myself grieve while accepting who they really are.' }
+        ]
+      },
+      thrive: {
+        id: 'thrive', phaseLabel: 'Phase 3', title: 'Thrive — Rebuild & Grow',
+        subtitle: 'Move into a life defined by your own values and joy.', encouragement: 'Now you get to decide what brings you joy.',
+        items: [
+          { id: 't1', text: 'I reconnect with hobbies and parts of myself I had to hide.' },
+          { id: 't2', text: 'I trust myself to make everyday choices independently.' },
+          { id: 't3', text: 'I say "no" kindly without drowning in guilt.' },
+          { id: 't4', text: 'I recognize green flags: consistency, warmth, respect.' },
+          { id: 't5', text: 'I forgive my past self—I did the best I could then.' },
+          { id: 't6', text: 'I welcome people who celebrate my growth and calm.' }
+        ]
+      }
+    };
+
+    /* 3. STATE & LOCALSTORAGE */
+    const STORAGE_KEY = 'clarity_reclaim_state_v1';
+    let appState = {
+      activeView: 'home', activeCategory: 'manipulation', searchQuery: '', activePhase: 'victim',
+      checked: {}, customItems: { victim: [], survivor: [], thrive: [] }, notes: { victim: '', survivor: '', thrive: '' }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState.checked = parsed.checked || {};
+          appState.customItems = parsed.customItems || { victim: [], survivor: [], thrive: [] };
+          appState.notes = parsed.notes || { victim: '', survivor: '', thrive: '' };
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          checked: appState.checked, customItems: appState.customItems, notes: appState.notes
+        }));
+      } catch (e) {}
+    }
+
+    /* 4. SIDE DRAWER CONTROLS */
+    function openDrawer() {
+      const links = document.getElementById('drawer-study-links');
+      links.innerHTML = STUDY_SECTIONS.map(sec => `
+        <button onclick="openStudyCategory('${sec.id}'); closeDrawer();" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-slateink-700 hover:bg-sage-50 hover:text-sage-700 transition-colors">
+          <span>${sec.icon}</span><span>${sec.title}</span>
+        </button>
+      `).join('');
+      document.getElementById('side-drawer').classList.remove('-translate-x-full');
+      const bd = document.getElementById('drawer-backdrop');
+      bd.classList.remove('opacity-0', 'pointer-events-none');
+    }
+
+    function closeDrawer() {
+      document.getElementById('side-drawer').classList.add('-translate-x-full');
+      const bd = document.getElementById('drawer-backdrop');
+      bd.classList.add('opacity-0', 'pointer-events-none');
+    }
+
+    /* 5. BREATHING 4-4-6 WIDGET */
+    let breathTimer = null;
+    let breathRunning = false;
+    function toggleBreathing() {
+      const btn = document.getElementById('breath-toggle-btn');
+      const circle = document.getElementById('breath-circle');
+      const label = document.getElementById('breath-label');
+      if (breathRunning) {
+        breathRunning = false;
+        clearTimeout(breathTimer);
+        btn.textContent = 'Start Breathing';
+        label.textContent = 'Ready';
+        circle.style.transform = 'scale(1)';
+        return;
+      }
+      breathRunning = true;
+      btn.textContent = 'Pause';
+      const runCycle = () => {
+        if (!breathRunning) return;
+        label.textContent = 'Breathe in… 4s';
+        circle.style.transition = 'transform 4s ease-in-out';
+        circle.style.transform = 'scale(1.65)';
+        breathTimer = setTimeout(() => {
+          if (!breathRunning) return;
+          label.textContent = 'Hold… 4s';
+          breathTimer = setTimeout(() => {
+            if (!breathRunning) return;
+            label.textContent = 'Exhale… 6s';
+            circle.style.transition = 'transform 6s ease-in-out';
+            circle.style.transform = 'scale(1)';
+            breathTimer = setTimeout(runCycle, 6000);
+          }, 4000);
+        }, 4000);
+      };
+      runCycle();
+    }
+
+    /* 6. QUICK EXIT */
+    function quickExit() {
+      try { window.location.replace('https://www.weather.com'); }
+      catch (e) { window.location.href = 'https://www.google.com'; }
+    }
+    let lastEscTime = 0;
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const now = Date.now();
+        if (now - lastEscTime < 650) quickExit();
+        lastEscTime = now;
+      }
+    });
+
+    /* 7. NAVIGATION & RENDERING */
+    function navigateTo(view) {
+      appState.activeView = view;
+      ['home', 'library', 'checklists'].forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== view);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === view;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-sage-700', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('text-slateink-500', !active);
+      });
+      if (view === 'home') renderHome();
+      if (view === 'library') renderLibrary();
+      if (view === 'checklists') renderChecklists();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openStudyCategory(catId) {
+      appState.activeCategory = catId;
+      appState.searchQuery = '';
+      const input = document.getElementById('library-search');
+      if (input) input.value = '';
+      navigateTo('library');
+    }
+
+    function openChecklistPhase(phaseId) {
+      appState.activePhase = phaseId;
+      navigateTo('checklists');
+    }
+
+    function getPhaseProgress(phaseId) {
+      const all = [...DEFAULT_CHECKLISTS[phaseId].items, ...(appState.customItems[phaseId] || [])];
+      const done = all.filter(i => !!appState.checked[i.id]).length;
+      const total = all.length;
+      return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
+    }
+
+    function renderHome() {
+      const snap = document.getElementById('home-progress-snapshot');
+      snap.innerHTML = [
+        { id: 'victim', label: 'Phase 1: Identify', color: 'bg-terracotta-400' },
+        { id: 'survivor', label: 'Phase 2: Stabilize', color: 'bg-sage-500' },
+        { id: 'thrive', label: 'Phase 3: Thrive', color: 'bg-sage-700' },
+      ].map(p => {
+        const prog = getPhaseProgress(p.id);
+        return `
+          <div class="bg-white/85 rounded-xl p-3 border border-sage-100 cursor-pointer hover:bg-white transition-colors" onclick="openChecklistPhase('${p.id}')">
+            <div class="flex items-center justify-between text-xs font-medium mb-1.5">
+              <span class="text-slateink-700">${p.label}</span>
+              <span class="text-sage-700 font-semibold">${prog.pct}%</span>
+            </div>
+            <div class="w-full h-1.5 bg-cream-200 rounded-full overflow-hidden">
+              <div class="${p.color} h-full rounded-full transition-all duration-500" style="width:${prog.pct}%"></div>
+            </div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('home-study-grid').innerHTML = STUDY_SECTIONS.map(sec => `
+        <button onclick="openStudyCategory('${sec.id}')" class="text-left group bg-white rounded-2xl border border-cream-200 hover:border-sage-300 p-5 shadow-sm hover:shadow-md transition-all">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-2xl">${sec.icon}</span>
+            <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-cream-100 text-slateink-500">${sec.items.length} cards</span>
+          </div>
+          <h3 class="font-serif font-semibold text-slateink-800 text-lg group-hover:text-sage-700">${sec.title}</h3>
+          <p class="text-xs text-slateink-500 mt-1">${sec.description}</p>
+        </button>`).join('');
+    }
+
+    function handleLibrarySearch(val) {
+      appState.searchQuery = val.trim().toLowerCase();
+      document.getElementById('clear-search-btn').classList.toggle('hidden', !appState.searchQuery);
+      renderLibraryResults();
+    }
+    function clearLibrarySearch() {
+      appState.searchQuery = '';
+      document.getElementById('library-search').value = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      renderLibraryResults();
+    }
+    function selectCategory(catId) { appState.activeCategory = catId; renderLibrary(); }
+    function toggleAccordion(el) {
+      const item = el.closest('.accordion-item');
+      item.setAttribute('data-open', item.getAttribute('data-open') === 'true' ? 'false' : 'true');
+    }
+
+    function renderLibrary() {
+      document.getElementById('library-category-tabs').innerHTML = STUDY_SECTIONS.map(sec => {
+        const active = sec.id === appState.activeCategory && !appState.searchQuery;
+        return `<button onclick="selectCategory('${sec.id}')" class="whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all ${active ? 'bg-sage-600 text-white border-sage-600 shadow-sm' : 'bg-cream-50 text-slateink-600 border-cream-200 hover:bg-sage-50'}"><span>${sec.icon}</span><span>${sec.shortTitle}</span></button>`;
+      }).join('');
+      renderLibraryResults();
+    }
+
+    function renderLibraryResults() {
+      const container = document.getElementById('library-results');
+      const q = appState.searchQuery;
+      if (q) {
+        const matches = [];
+        STUDY_SECTIONS.forEach(sec => sec.items.forEach(item => {
+          if (`${item.term} ${item.summary} ${item.looksLike} ${item.example} ${item.grounding}`.toLowerCase().includes(q)) {
+            matches.push({ section: sec, item });
+          }
+        }));
+        container.innerHTML = matches.length
+          ? `<div class="space-y-3">${matches.map((m, i) => buildAccordionCard(m.item, m.section.title, i === 0)).join('')}</div>`
+          : `<div class="bg-white rounded-2xl border border-cream-200 p-8 text-center text-sm text-slateink-500">No matches for "${escapeHtml(q)}".</div>`;
+        return;
+      }
+      const sec = STUDY_SECTIONS.find(s => s.id === appState.activeCategory) || STUDY_SECTIONS[0];
+      container.innerHTML = `
+        <div class="bg-sage-50 border border-sage-100 rounded-2xl p-5 flex items-center justify-between gap-3">
+          <div>
+            <h2 class="font-serif text-xl font-semibold text-slateink-800">${sec.icon} ${sec.title}</h2>
+            <p class="text-sm text-sage-800/80 mt-0.5">${sec.description}</p>
+          </div>
+          <span class="hidden sm:inline text-xs font-medium px-3 py-1 rounded-full bg-white text-sage-700 border border-sage-200">${sec.badge}</span>
+        </div>
+        <div class="space-y-3">${sec.items.map((item, i) => buildAccordionCard(item, null, i === 0)).join('')}</div>`;
+    }
+
+    function buildAccordionCard(item, sectionBadge, defaultOpen) {
+      return `
+        <div class="accordion-item bg-white rounded-2xl border border-cream-200 shadow-sm overflow-hidden" data-open="${defaultOpen ? 'true' : 'false'}">
+          <button onclick="toggleAccordion(this)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="font-serif font-semibold text-slateink-800 text-base sm:text-lg">${item.term}</h3>
+                ${sectionBadge ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-cream-100 text-slateink-500">${sectionBadge}</span>` : ''}
+              </div>
+              <p class="text-sm text-slateink-500 mt-0.5">${item.summary}</p>
+            </div>
+            <svg class="accordion-chevron w-5 h-5 text-sage-500 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+          </button>
+          <div class="accordion-content"><div class="accordion-inner">
+            <div class="px-5 pb-5 pt-2 border-t border-cream-100 grid md:grid-cols-3 gap-3 text-sm">
+              <div class="bg-cream-50 rounded-xl p-4 border border-cream-200/70">
+                <h4 class="text-[11px] font-semibold uppercase tracking-wide text-slateink-500 mb-1">What it looks like</h4>
+                <p class="text-slateink-700">${item.looksLike}</p>
+              </div>
+              <div class="bg-terracotta-50/70 rounded-xl p-4 border border-terracotta-100">
+                <h4 class="text-[11px] font-semibold uppercase tracking-wide text-terracotta-600 mb-1">Example</h4>
+                <p class="text-slateink-700 italic">${item.example}</p>
+              </div>
+              <div class="bg-sage-50 rounded-xl p-4 border border-sage-100">
+                <h4 class="text-[11px] font-semibold uppercase tracking-wide text-sage-700 mb-1">Reality Check</h4>
+                <p class="font-hand text-xl text-sage-800 leading-snug">${item.grounding}</p>
+              </div>
+            </div>
+          </div></div>
+        </div>`;
+    }
+
+    function selectPhase(pid) { appState.activePhase = pid; renderChecklists(); }
+    function toggleCheck(id) { appState.checked[id] = !appState.checked[id]; saveState(); renderChecklists(); }
+    function addCustomItem(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-custom-item');
+      const text = input.value.trim();
+      if (!text) return;
+      appState.customItems[appState.activePhase].push({ id: `custom_${Date.now()}`, text });
+      input.value = '';
+      saveState();
+      renderChecklists();
+    }
+    function deleteCustomItem(id) {
+      appState.customItems[appState.activePhase] = appState.customItems[appState.activePhase].filter(i => i.id !== id);
+      delete appState.checked[id];
+      saveState();
+      renderChecklists();
+    }
+    function savePhaseNote(val) { appState.notes[appState.activePhase] = val; saveState(); }
+
+    let phaseToReset = null;
+    function openResetModal(phaseId) {
+      phaseToReset = phaseId;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+      document.getElementById('confirm-reset-btn').onclick = () => {
+        if (phaseToReset) {
+          DEFAULT_CHECKLISTS[phaseToReset].items.forEach(i => delete appState.checked[i.id]);
+          (appState.customItems[phaseToReset] || []).forEach(i => delete appState.checked[i.id]);
+          appState.customItems[phaseToReset] = [];
+          appState.notes[phaseToReset] = '';
+          saveState();
+          renderChecklists();
+        }
+        closeConfirmModal();
+      };
+    }
+    function closeConfirmModal() { document.getElementById('confirm-modal').classList.add('hidden'); phaseToReset = null; }
+
+    function renderChecklists() {
+      const order = ['victim', 'survivor', 'thrive'];
+      const shortNames = { victim: 'Identity', survivor: 'Stabilize', thrive: 'Thrive' };
+      document.getElementById('checklist-phase-tabs').innerHTML = order.map(pid => {
+        const prog = getPhaseProgress(pid);
+        const active = pid === appState.activePhase;
+        const barColor = pid === 'victim' ? 'bg-terracotta-400' : (pid === 'survivor' ? 'bg-sage-500' : 'bg-sage-700');
+        return `
+          <button onclick="selectPhase('${pid}')" class="text-center p-2.5 sm:p-4 rounded-2xl border transition-all ${active ? 'bg-sage-50 border-sage-400 ring-2 ring-sage-100' : 'bg-cream-50 border-cream-200 hover:bg-cream-100'}">
+            <div class="flex items-center justify-center whitespace-nowrap overflow-hidden">
+              <span class="font-serif font-semibold text-slateink-800 text-xs sm:text-sm md:text-base whitespace-nowrap">${shortNames[pid]}</span>
+            </div>
+            <div class="w-full h-1.5 bg-cream-200 rounded-full overflow-hidden mt-2"><div class="${barColor} h-full rounded-full" style="width:${prog.pct}%"></div></div>
+          </button>`;
+      }).join('');
+
+      const phase = DEFAULT_CHECKLISTS[appState.activePhase];
+      const prog = getPhaseProgress(phase.id);
+      const customs = appState.customItems[phase.id] || [];
+      const barColor = phase.id === 'victim' ? 'bg-terracotta-400' : (phase.id === 'survivor' ? 'bg-sage-500' : 'bg-sage-700');
+
+      document.getElementById('checklist-content').innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-cream-200">
+          <div>
+            <h2 class="font-serif text-xl sm:text-2xl font-semibold text-slateink-800">${phase.title}</h2>
+            <p class="text-sm text-slateink-500 mt-0.5">${phase.subtitle}</p>
+          </div>
+          <button onclick="openResetModal('${phase.id}')" class="text-xs font-medium text-slateink-400 hover:text-terracotta-600 border border-cream-200 px-3 py-1.5 rounded-lg w-fit">Reset phase</button>
+        </div>
+        <div class="py-5">
+          <div class="flex items-center justify-between text-sm mb-2">
+            <span class="font-medium text-slateink-700">${prog.done} of ${prog.total} steps</span>
+            <span class="font-semibold text-sage-700">${prog.pct}% complete</span>
+          </div>
+          <div class="w-full h-2.5 bg-cream-100 rounded-full overflow-hidden border border-cream-200">
+            <div class="${barColor} h-full rounded-full transition-all duration-500" style="width:${prog.pct}%"></div>
+          </div>
+          <p class="font-hand text-2xl text-sage-700 mt-3 text-center bg-sage-50 rounded-xl py-2 px-4">${phase.encouragement}</p>
+        </div>
+        <div class="space-y-2.5 mb-6">
+          ${phase.items.map(i => buildChecklistRow(i, false)).join('')}
+          ${customs.map(i => buildChecklistRow(i, true)).join('')}
+        </div>
+        <form onsubmit="addCustomItem(event)" class="flex flex-col sm:flex-row gap-2 mb-6">
+          <input id="new-custom-item" type="text" placeholder="Add a personal step..." class="flex-1 px-4 py-2.5 rounded-xl bg-cream-50 border border-cream-300 focus:border-sage-400 outline-none text-sm" />
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-sm font-medium">+ Add step</button>
+        </form>
+        <div class="bg-cream-50 rounded-2xl border border-cream-200 p-4">
+          <label for="phase-notes" class="text-sm font-semibold text-slateink-700 block mb-2">Private Reflection Notes</label>
+          <textarea id="phase-notes" rows="3" oninput="savePhaseNote(this.value)" placeholder="Write thoughts or reminders for yourself..." class="w-full p-3 rounded-xl bg-white border border-cream-300 focus:border-sage-400 outline-none text-sm resize-y">${escapeHtml(appState.notes[phase.id] || '')}</textarea>
+        </div>`;
+    }
+
+    function buildChecklistRow(item, isCustom) {
+      const checked = !!appState.checked[item.id];
+      return `
+        <div class="flex items-start gap-3 p-3.5 rounded-xl border ${checked ? 'bg-sage-50/70 border-sage-200' : 'bg-cream-50/50 border-cream-200'}">
+          <button onclick="toggleCheck('${item.id}')" class="check-pop mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center flex-shrink-0 ${checked ? 'bg-sage-600 border-sage-600 text-white' : 'bg-white border-cream-300'}">
+            ${checked ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+          </button>
+          <span onclick="toggleCheck('${item.id}')" class="flex-1 text-sm cursor-pointer ${checked ? 'line-through text-slateink-400' : 'text-slateink-700'}">${escapeHtml(item.text)}</span>
+          ${isCustom ? `<button onclick="deleteCustomItem('${item.id}')" class="text-slateink-400 hover:text-terracotta-500 text-xs">✕</button>` : ''}
+        </div>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => { loadState(); navigateTo('home'); });
+  </script>
+</body>
+</html>
+```
