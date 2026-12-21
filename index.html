@@ -4,774 +4,2294 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Recover — Heal &amp; Thrive as you are</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            cream: { 50: '#FCFBF7', 100: '#F7F4EC', 200: '#EFEAE0', 300: '#E2DACB' },
-            sage: { 50: '#F2F6F3', 100: '#E2EBE4', 200: '#C5D8C9', 300: '#9FBEA6', 400: '#78A081', 500: '#598263', 600: '#46684E', 700: '#37533E', 800: '#2A4030' },
-            terracotta: { 50: '#FBF3EF', 100: '#F5E1D6', 200: '#EBC2AE', 400: '#D48361', 500: '#C46C48', 600: '#A55534' },
-            slateink: { 400: '#7B8480', 500: '#5E6864', 600: '#46504C', 700: '#323A37', 800: '#222826' }
-          },
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-            serif: ['Fraunces', 'Georgia', 'serif'],
-            hand: ['Caveat', 'cursive'],
-          }
-        }
-      }
-    };
-  </script>
+  <title>Clear Mind — Quiet Clarity &amp; Co-Regulation</title>
   <style>
-    .accordion-content { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.28s ease-out; }
-    .accordion-item[data-open="true"] .accordion-content { grid-template-rows: 1fr; }
-    .accordion-inner { overflow: hidden; }
-    .accordion-chevron { transition: transform 0.25s ease; }
-    .accordion-item[data-open="true"] .accordion-chevron { transform: rotate(180deg); }
+    /* =====================================================================
+       DESIGN TOKENS & RESET (Zero External Dependencies)
+       ===================================================================== */
+    :root {
+      --oat: #F7F5F0;
+      --oat-dark: #ECE8DF;
+      --white: #FFFFFF;
+      --sage: #5C7A6B;
+      --sage-dark: #456053;
+      --sage-light: #E6EFEA;
+      --clay: #C47D64;
+      --clay-light: #F7EAE5;
+      --charcoal: #2D3436;
+      --slate: #636E72;
+      --border: #E2DDD3;
+      --shadow-sm: 0 2px 8px rgba(45, 52, 54, 0.04);
+      --shadow-md: 0 8px 24px rgba(45, 52, 54, 0.07);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-full: 9999px;
+      --sidebar-w: 260px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+    }
 
-    /* Side Drawer Transition */
-    #side-drawer { transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
-    #drawer-backdrop { transition: opacity 0.25s ease; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-    /* Breathing Circle Animation */
-    .breath-circle { transition: transform 4s ease-in-out, opacity 1s ease; }
+    html {
+      scroll-behavior: smooth;
+    }
 
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #F7F4EC; }
-    ::-webkit-scrollbar-thumb { background: #C5D8C9; border-radius: 9999px; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .check-pop { transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease; }
-    .check-pop:active { transform: scale(0.92); }
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--oat);
+      color: var(--charcoal);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--sage);
+      outline-offset: 2px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =====================================================================
+       APP SHELL: SIDEBAR + MAIN CONTENT
+       ===================================================================== */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* Mobile Header */
+    .mobile-header {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(247, 245, 240, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .mobile-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      background: var(--white);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--charcoal);
+    }
+
+    .mobile-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 18px;
+      z-index: 50;
+      transition: transform 0.25s ease;
+    }
+
+    .sidebar-top {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 4px;
+    }
+
+    .brand-inner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: var(--sage-light);
+      border: 1px solid rgba(92, 122, 107, 0.2);
+      color: var(--sage);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+      color: var(--charcoal);
+    }
+
+    .brand-subtitle {
+      font-size: 0.72rem;
+      color: var(--slate);
+      margin-top: 2px;
+    }
+
+    .close-drawer-btn {
+      display: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      color: var(--slate);
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .nav-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 700;
+      color: var(--slate);
+      opacity: 0.8;
+      padding: 0 12px 6px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--slate);
+      text-align: left;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--oat);
+      color: var(--charcoal);
+    }
+
+    .nav-btn.active {
+      background: var(--sage-light);
+      color: var(--sage-dark);
+      border-color: rgba(92, 122, 107, 0.25);
+      font-weight: 600;
+    }
+
+    .nav-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: var(--oat-dark);
+      color: var(--slate);
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .nav-btn.active .nav-num {
+      background: var(--white);
+      color: var(--sage-dark);
+    }
+
+    .sidebar-bottom {
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-pause {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: var(--sage-light);
+      color: var(--sage-dark);
+      border: 1px solid rgba(92, 122, 107, 0.25);
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .btn-pause:hover {
+      background: var(--sage);
+      color: var(--white);
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--sage);
+      animation: gentlePulse 2.4s infinite ease-in-out;
+    }
+
+    .btn-pause:hover .pulse-dot {
+      background: var(--white);
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(1); opacity: 0.85; }
+      50% { transform: scale(1.3); opacity: 0.4; }
+    }
+
+    .btn-exit {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--oat);
+      color: var(--slate);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .btn-exit:hover {
+      background: var(--clay-light);
+      color: var(--charcoal);
+      border-color: rgba(196, 125, 100, 0.35);
+    }
+
+    .sidebar-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 52, 54, 0.35);
+      z-index: 45;
+      backdrop-filter: blur(2px);
+    }
+
+    /* Main Content Area */
+    .main-wrapper {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .main-content {
+      flex: 1;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 36px 32px 60px;
+    }
+
+    .page-header {
+      margin-bottom: 28px;
+    }
+
+    .page-eyebrow {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-weight: 700;
+      color: var(--sage);
+      margin-bottom: 6px;
+    }
+
+    .page-title {
+      font-family: var(--font-serif);
+      font-size: 2rem;
+      font-weight: 400;
+      color: var(--charcoal);
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .page-desc {
+      font-size: 0.96rem;
+      color: var(--slate);
+      max-width: 650px;
+    }
+
+    /* Cards & Grid */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--charcoal);
+      margin-bottom: 6px;
+    }
+
+    .card-subtitle {
+      font-size: 0.86rem;
+      color: var(--slate);
+      margin-bottom: 18px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.18s ease;
+    }
+
+    .btn-primary {
+      background: var(--sage);
+      color: var(--white);
+    }
+
+    .btn-primary:hover {
+      background: var(--sage-dark);
+    }
+
+    .btn-secondary {
+      background: var(--oat);
+      color: var(--charcoal);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--oat-dark);
+    }
+
+    .btn-clay {
+      background: var(--clay-light);
+      color: #8f4d36;
+      border: 1px solid rgba(196, 125, 100, 0.3);
+    }
+
+    .btn-clay:hover {
+      background: #eedad2;
+    }
+
+    .btn-sm {
+      padding: 7px 13px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    /* =====================================================================
+       TAB 1: SANCTUARY & CO-REGULATION
+       ===================================================================== */
+    .pacer-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 16px 0 8px;
+    }
+
+    .pacer-mode-toggle {
+      display: inline-flex;
+      background: var(--oat);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: var(--radius-full);
+      margin-bottom: 24px;
+    }
+
+    .mode-pill {
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--slate);
+      transition: all 0.2s ease;
+    }
+
+    .mode-pill.active {
+      background: var(--white);
+      color: var(--sage-dark);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .breath-stage {
+      width: 210px;
+      height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-bottom: 22px;
+    }
+
+    .breath-outer-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(92, 122, 107, 0.3);
+    }
+
+    .breath-circle {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #d6e6dd, var(--sage-light));
+      border: 2px solid rgba(92, 122, 107, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transform: scale(1);
+      transition: transform 4s ease-in-out;
+      box-shadow: 0 8px 24px rgba(92, 122, 107, 0.14);
+    }
+
+    .breath-phase {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--sage-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .breath-count {
+      font-family: var(--font-serif);
+      font-size: 1.65rem;
+      color: var(--charcoal);
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+
+    /* Steady Voice Card */
+    .voice-card {
+      background: linear-gradient(160deg, var(--sage-light) 0%, #f1f5f2 100%);
+      border: 1px solid rgba(92, 122, 107, 0.2);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .voice-quote {
+      font-family: var(--font-serif);
+      font-size: 1.32rem;
+      line-height: 1.55;
+      color: var(--charcoal);
+      margin: 18px 0 24px;
+    }
+
+    .voice-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .voice-tag {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--sage-dark);
+      background: rgba(255, 255, 255, 0.75);
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+    }
+
+    /* 5-4-3-2-1 Grounding (Numbers Only on Step Buttons) */
+    .grounding-numbers {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .ground-num-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: var(--oat);
+      color: var(--slate);
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .ground-num-btn:hover {
+      border-color: var(--sage);
+      color: var(--charcoal);
+    }
+
+    .ground-num-btn.active {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: var(--white);
+      transform: scale(1.06);
+      box-shadow: var(--shadow-md);
+    }
+
+    .ground-num-btn.done:not(.active) {
+      background: var(--sage-light);
+      border-color: rgba(92, 122, 107, 0.45);
+      color: var(--sage-dark);
+    }
+
+    .grounding-panel {
+      background: var(--oat);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+
+    .grounding-prompt-title {
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--charcoal);
+      margin-bottom: 4px;
+    }
+
+    .grounding-prompt-desc {
+      font-size: 0.88rem;
+      color: var(--slate);
+      margin-bottom: 16px;
+    }
+
+    .grounding-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .ground-check-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: var(--radius-full);
+      background: var(--white);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--charcoal);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .ground-check-item.checked {
+      background: var(--sage-light);
+      border-color: var(--sage);
+      color: var(--sage-dark);
+      font-weight: 600;
+    }
+
+    /* =====================================================================
+       TAB 2: PATTERN DECODER & AUTONOMY WHEEL
+       ===================================================================== */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .filter-pill {
+      padding: 7px 14px;
+      border-radius: var(--radius-full);
+      background: var(--white);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--slate);
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--sage);
+      color: var(--charcoal);
+    }
+
+    .filter-pill.active {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: var(--white);
+    }
+
+    .decoder-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      transition: box-shadow 0.2s ease;
+    }
+
+    .decoder-header {
+      width: 100%;
+      padding: 18px 20px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      text-align: left;
+    }
+
+    .decoder-header:hover {
+      background: #faf9f6;
+    }
+
+    .decoder-cat {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--clay);
+      background: var(--clay-light);
+      padding: 3px 9px;
+      border-radius: var(--radius-full);
+      margin-bottom: 6px;
+    }
+
+    .decoder-title {
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--charcoal);
+    }
+
+    .decoder-body-cue {
+      font-size: 0.84rem;
+      color: var(--slate);
+      margin-top: 4px;
+      font-style: italic;
+    }
+
+    .decoder-chevron {
+      color: var(--slate);
+      font-size: 1.1rem;
+      transition: transform 0.2s ease;
+      margin-top: 4px;
+    }
+
+    .decoder-card.open .decoder-chevron {
+      transform: rotate(180deg);
+    }
+
+    .decoder-content {
+      display: none;
+      border-top: 1px solid var(--border);
+      padding: 16px 20px 20px;
+      background: #fcfbf9;
+    }
+
+    .decoder-card.open .decoder-content {
+      display: block;
+    }
+
+    .inner-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .inner-tab-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--slate);
+      background: var(--oat);
+      border: 1px solid transparent;
+    }
+
+    .inner-tab-btn.active {
+      background: var(--white);
+      color: var(--sage-dark);
+      border-color: rgba(92, 122, 107, 0.35);
+    }
+
+    .inner-tab-text {
+      font-size: 0.92rem;
+      color: var(--charcoal);
+      line-height: 1.65;
+    }
+
+    /* Autonomy Wheel */
+    .wheel-layout {
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .slider-row {
+      margin-bottom: 14px;
+    }
+
+    .slider-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .slider-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--sage);
+      cursor: pointer;
+    }
+
+    .svg-wheel-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* =====================================================================
+       TAB 3: REALITY ANCHOR (TRACKER)
+       ===================================================================== */
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .choice-chip {
+      padding: 7px 14px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+      background: var(--oat);
+      font-size: 0.84rem;
+      color: var(--charcoal);
+      transition: all 0.15s ease;
+    }
+
+    .choice-chip.selected {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: var(--white);
+      font-weight: 600;
+    }
+
+    .choice-chip.selected-clay {
+      background: var(--clay);
+      border-color: var(--clay);
+      color: var(--white);
+      font-weight: 600;
+    }
+
+    .form-field {
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--charcoal);
+      margin-bottom: 6px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--white);
+      font-size: 0.9rem;
+      color: var(--charcoal);
+    }
+
+    .textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    /* Bar charts */
+    .bar-row {
+      margin-bottom: 12px;
+    }
+
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      margin-bottom: 4px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      background: var(--oat);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--sage);
+      border-radius: var(--radius-full);
+      transition: width 0.35s ease;
+    }
+
+    .bar-fill.clay {
+      background: var(--clay);
+    }
+
+    .entry-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      background: var(--oat);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .entry-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: var(--radius-full);
+      background: var(--white);
+      border: 1px solid var(--border);
+      color: var(--charcoal);
+    }
+
+    .badge-clay {
+      background: var(--clay-light);
+      border-color: rgba(196, 125, 100, 0.3);
+      color: #8f4d36;
+    }
+
+    .badge-sage {
+      background: var(--sage-light);
+      border-color: rgba(92, 122, 107, 0.25);
+      color: var(--sage-dark);
+    }
+
+    /* =====================================================================
+       TAB 4: RECLAIMING SELF
+       ===================================================================== */
+    .script-card {
+      background: var(--oat);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .script-quote {
+      font-family: var(--font-serif);
+      font-size: 1.02rem;
+      color: var(--charcoal);
+      line-height: 1.5;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--oat);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .checklist-item.checked {
+      background: var(--sage-light);
+      border-color: rgba(92, 122, 107, 0.35);
+    }
+
+    .checklist-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--sage);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .checklist-item.checked span {
+      text-decoration: line-through;
+      color: var(--sage-dark);
+    }
+
+    /* =====================================================================
+       MODALS, TOAST & QUICK EXIT DECOY
+       ===================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(45, 52, 54, 0.55);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-box {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      max-width: 440px;
+      width: 100%;
+      padding: 28px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 120;
+      background: var(--charcoal);
+      color: var(--oat);
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      box-shadow: var(--shadow-md);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    /* Decoy Weather Screen */
+    .decoy-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: #f3f6f9;
+      color: #1f2937;
+      padding: 40px 24px;
+      overflow-y: auto;
+      font-family: var(--font-sans);
+    }
+
+    .decoy-card {
+      max-width: 720px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 32px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--border);
+      background: rgba(236, 232, 223, 0.55);
+      padding: 20px 32px;
+      font-size: 0.78rem;
+      color: var(--slate);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* =====================================================================
+       RESPONSIVE BREAKPOINTS
+       ===================================================================== */
+    @media (max-width: 960px) {
+      .grid-2, .wheel-layout {
+        grid-template-columns: 1fr;
+      }
+      .main-content {
+        padding: 24px 18px 48px;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .mobile-header {
+        display: flex;
+      }
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+        box-shadow: 0 0 40px rgba(0, 0, 0, 0.14);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .close-drawer-btn {
+        display: inline-flex;
+      }
+    }
   </style>
 </head>
-<body class="bg-cream-50 text-slateink-700 font-sans antialiased min-h-screen flex flex-col">
-
-  <!-- ===================== SLIDE-OUT SIDE MENU (MOBILE & TABLET) ===================== -->
-  <div id="drawer-backdrop" onclick="closeDrawer()" class="fixed inset-0 z-50 bg-slateink-800/35 backdrop-blur-sm opacity-0 pointer-events-none"></div>
-  <aside id="side-drawer" class="fixed top-0 left-0 z-50 h-full w-80 max-w-[85vw] bg-cream-50 border-r border-cream-200 shadow-2xl transform -translate-x-full flex flex-col">
-    <div class="p-5 border-b border-cream-200 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-xl bg-sage-500 text-cream-50 flex items-center justify-center shadow-sm">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 10.5C10.5 6.5 5.5 4.5 3.5 7.5C2 9.8 4.2 13 8.5 13C6.5 14 4.5 16 5.5 18.2C6.8 20.5 10.5 18.5 12 14.5Z" fill="#FBF3EF" fill-opacity="0.28"/>
-            <path d="M12 10.5C13.5 6.5 18.5 4.5 20.5 7.5C22 9.8 19.8 13 15.5 13C17.5 14 19.5 16 18.5 18.2C17.2 20.5 13.5 18.5 12 14.5Z" fill="#EBC2AE" fill-opacity="0.32"/>
-            <path d="M12 8.5V16.5" stroke-width="1.8"/>
-            <path d="M11 7.2L9.5 5M13 7.2L14.5 5" stroke-width="1.3"/>
-          </svg>
-        </div>
-        <span class="font-serif font-semibold text-base text-slateink-800">Recover</span>
-      </div>
-      <button onclick="closeDrawer()" class="p-1.5 rounded-lg text-slateink-500 hover:bg-cream-200" aria-label="Close menu">✕</button>
-    </div>
-
-    <div class="flex-1 overflow-y-auto p-4 space-y-6">
-      <div>
-        <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slateink-400 mb-2">Main</p>
-        <button onclick="navigateTo('home'); closeDrawer();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slateink-700 hover:bg-sage-50 hover:text-sage-700 transition-colors">
-          <span>🌿</span><span>Begin Again</span>
-        </button>
-      </div>
-
-      <div>
-        <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slateink-400 mb-2">6 Study Sections</p>
-        <div id="drawer-study-links" class="space-y-1"></div>
-      </div>
-
-      <div>
-        <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slateink-400 mb-2">Phase Checklists</p>
-        <div class="space-y-1">
-          <button onclick="openChecklistPhase('victim'); closeDrawer();" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-slateink-700 hover:bg-terracotta-50 transition-colors"><span>🕯️</span><span>Identify</span></button>
-          <button onclick="openChecklistPhase('survivor'); closeDrawer();" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-slateink-700 hover:bg-sage-50 transition-colors"><span>🌊</span><span>Stabilize</span></button>
-          <button onclick="openChecklistPhase('thrive'); closeDrawer();" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-slateink-700 hover:bg-sage-50 transition-colors"><span>🪷</span><span>Thrive</span></button>
-        </div>
-      </div>
-    </div>
-
-    <div class="p-4 border-t border-cream-200 space-y-2 bg-cream-100/60">
-      <button onclick="closeDrawer(); openResetModal(appState.activePhase);" class="w-full py-2 px-3 rounded-xl text-xs font-medium text-slateink-600 bg-white border border-cream-200 hover:border-terracotta-200 hover:text-terracotta-600 transition-colors">
-        Reset Saved Checklist Data
+<body>
+  <!-- Mobile Top Header -->
+  <header class="mobile-header">
+    <div class="mobile-header-left">
+      <button type="button" class="icon-btn" id="openDrawerBtn" aria-label="Open navigation menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
       </button>
-      <p class="font-hand text-lg text-center text-sage-700">You are safe to take this one breath at a time.</p>
-    </div>
-  </aside>
-
-  <!-- Top Sticky Header -->
-  <header class="sticky top-0 z-40 bg-cream-50/95 backdrop-blur-md border-b border-cream-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2">
-        <!-- Hamburger Button for Side Menu -->
-        <button onclick="openDrawer()" class="p-2 -ml-1 rounded-xl text-slateink-700 hover:bg-cream-200 transition-colors focus:outline-none" aria-label="Open side menu">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" /></svg>
-        </button>
-
-        <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left group focus:outline-none">
-          <div class="w-9 h-9 rounded-xl bg-sage-500 text-cream-50 flex items-center justify-center shadow-sm group-hover:bg-sage-600 transition-colors">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 10.5C10.5 6.5 5.5 4.5 3.5 7.5C2 9.8 4.2 13 8.5 13C6.5 14 4.5 16 5.5 18.2C6.8 20.5 10.5 18.5 12 14.5Z" fill="#FBF3EF" fill-opacity="0.28"/>
-              <path d="M12 10.5C13.5 6.5 18.5 4.5 20.5 7.5C22 9.8 19.8 13 15.5 13C17.5 14 19.5 16 18.5 18.2C17.2 20.5 13.5 18.5 12 14.5Z" fill="#EBC2AE" fill-opacity="0.32"/>
-              <path d="M12 8.5V16.5" stroke-width="1.8"/>
-              <path d="M11 7.2L9.5 5M13 7.2L14.5 5" stroke-width="1.3"/>
-            </svg>
-          </div>
-          <div>
-            <span class="font-serif font-semibold text-lg tracking-tight text-slateink-800 block leading-none">Recover</span>
-            <span class="text-[11px] text-slateink-400 hidden sm:block mt-0.5">Private awareness &amp; healing guide</span>
-          </div>
-        </button>
+      <div>
+        <div class="brand-title" style="font-size: 0.96rem;">Clear Mind</div>
       </div>
-
-      <!-- Desktop Primary Nav -->
-      <nav class="hidden md:flex items-center gap-1 bg-cream-100 p-1 rounded-xl border border-cream-200">
-        <button data-nav="home" onclick="navigateTo('home')" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all">Begin Again</button>
-        <button data-nav="library" onclick="navigateTo('library')" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all">Study Library</button>
-        <button data-nav="checklists" onclick="navigateTo('checklists')" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all">Phase Checklists</button>
-      </nav>
+    </div>
+    <div class="mobile-header-actions">
+      <button type="button" class="btn btn-sm" style="background: var(--sage-light); color: var(--sage-dark); border: 1px solid rgba(92,122,107,0.25);" id="mobilePauseBtn">Pause</button>
+      <button type="button" class="btn btn-sm btn-secondary" id="mobileExitBtn">Exit</button>
     </div>
   </header>
 
-  <!-- Subtle Privacy Notice Banner -->
-  <div class="bg-sage-50 border-b border-sage-100">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-sage-700">
-      <div class="flex items-center gap-2">
-        <svg class="w-3.5 h-3.5 text-sage-500 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
-        <span><strong>Private &amp; Local:</strong> Notes &amp; checklists stay only inside this browser.</span>
+  <div class="sidebar-backdrop hidden" id="sidebarBackdrop"></div>
+
+  <div class="app-shell">
+    <!-- Persistent Left Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <div class="brand-inner">
+            <div class="brand-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+              </svg>
+            </div>
+            <div>
+              <div class="brand-title">Clear Mind</div>
+              <div class="brand-subtitle">Quiet clarity &amp; co-regulation</div>
+            </div>
+          </div>
+          <button type="button" class="close-drawer-btn" id="closeDrawerBtn" aria-label="Close navigation menu">&times;</button>
+        </div>
+
+        <nav aria-label="Main Modules">
+          <div class="nav-label">Modules</div>
+          <div class="nav-list">
+            <button type="button" class="nav-btn active" data-tab="sanctuary">
+              <span class="nav-num">1</span>
+              <span>Sanctuary</span>
+            </button>
+            <button type="button" class="nav-btn" data-tab="decoder">
+              <span class="nav-num">2</span>
+              <span>Pattern Decoder</span>
+            </button>
+            <button type="button" class="nav-btn" data-tab="anchor">
+              <span class="nav-num">3</span>
+              <span>Reality Anchor</span>
+            </button>
+            <button type="button" class="nav-btn" data-tab="reclaim">
+              <span class="nav-num">4</span>
+              <span>Reclaiming Self</span>
+            </button>
+          </div>
+        </nav>
       </div>
+
+      <div class="sidebar-bottom">
+        <button type="button" class="btn-pause" id="pauseModalBtn">
+          <span class="pulse-dot"></span>
+          <span>Pause &amp; Breathe</span>
+        </button>
+        <button type="button" class="btn-exit" id="quickExitBtn" title="Switch to a neutral weather screen">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          <span>Quick Exit</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Wrapper -->
+    <div class="main-wrapper">
+      <main class="main-content">
+
+        <!-- ===============================================================
+             TAB 1: SANCTUARY & CO-REGULATION
+             =============================================================== -->
+        <section id="tab-sanctuary" class="tab-panel">
+          <div class="page-header">
+            <div class="page-eyebrow">Module 1 &bull; Co-Regulation</div>
+            <h1 class="page-title">Calm first. Clarity follows.</h1>
+            <p class="page-desc">Take a moment to settle your nervous system before reading or deciding anything. You are safe to move at your own pace.</p>
+          </div>
+
+          <div class="grid-2" style="margin-bottom: 20px;">
+            <!-- Breathing Pacer -->
+            <div class="card">
+              <h2 class="card-title">Visual Breathing Pacer</h2>
+              <p class="card-subtitle">Follow the gentle expansion to lengthen your exhale.</p>
+
+              <div class="pacer-box">
+                <div class="pacer-mode-toggle">
+                  <button type="button" class="mode-pill active" data-breath-mode="46">4–6 Calm Exhale</button>
+                  <button type="button" class="mode-pill" data-breath-mode="box">4–4–4–4 Box</button>
+                </div>
+
+                <div class="breath-stage">
+                  <div class="breath-outer-ring"></div>
+                  <div class="breath-circle" id="breathCircle">
+                    <div class="breath-phase" id="breathPhase">Ready</div>
+                    <div class="breath-count" id="breathCount">—</div>
+                  </div>
+                </div>
+
+                <div style="display: flex; gap: 10px;">
+                  <button type="button" class="btn btn-primary" id="breathToggleBtn">Start Breathing</button>
+                  <button type="button" class="btn btn-secondary" id="breathResetBtn">Reset</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Borrow a Steady Voice -->
+            <div class="card voice-card">
+              <div>
+                <h2 class="card-title">Borrow a Steady Voice</h2>
+                <p class="card-subtitle" style="margin-bottom: 0;">A quiet reminder to anchor your thoughts right now.</p>
+                <div class="voice-quote" id="steadyQuote">“You do not have to solve this entire situation tonight. You only need to get through the next ten minutes.”</div>
+              </div>
+              <div class="voice-meta">
+                <span class="voice-tag" id="steadyTag">Pacing</span>
+                <button type="button" class="btn btn-primary btn-sm" id="nextQuoteBtn">Next Reminder</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5-4-3-2-1 Sensory Grounding -->
+          <div class="card">
+            <h2 class="card-title">5–4–3–2–1 Sensory Grounding</h2>
+            <p class="card-subtitle">Tap a number to bring your attention back to the room around you.</p>
+
+            <!-- Numbers Only Step Buttons -->
+            <div class="grounding-numbers" id="groundingNumbers"></div>
+
+            <div class="grounding-panel" id="groundingPanel"></div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             TAB 2: THE PATTERN DECODER
+             =============================================================== -->
+        <section id="tab-decoder" class="tab-panel hidden">
+          <div class="page-header">
+            <div class="page-eyebrow">Module 2 &bull; Gentle Awareness</div>
+            <h1 class="page-title">The Pattern Decoder</h1>
+            <p class="page-desc">Neutral, layer-by-layer explanations of confusing dynamics. Expand any card only when you feel ready.</p>
+          </div>
+
+          <div class="filter-row" id="decoderFilters"></div>
+          <div class="stack" id="decoderList" style="gap: 14px; margin-bottom: 28px;"></div>
+
+          <!-- Autonomy Wheel -->
+          <div class="card">
+            <h2 class="card-title">The Autonomy Wheel</h2>
+            <p class="card-subtitle">Slide each area to reflect how spacious and free it currently feels (1 = constricted, 10 = spacious).</p>
+
+            <div class="wheel-layout">
+              <div id="wheelSliders"></div>
+              <div class="svg-wheel-wrap">
+                <svg id="autonomySvg" width="260" height="260" viewBox="0 0 260 260" aria-label="Autonomy Wheel Chart"></svg>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             TAB 3: REALITY ANCHOR (LOCAL-ONLY TRACKER)
+             =============================================================== -->
+        <section id="tab-anchor" class="tab-panel hidden">
+          <div class="page-header">
+            <div class="page-eyebrow">Module 3 &bull; Private Pattern Log</div>
+            <h1 class="page-title">Reality Anchor</h1>
+            <p class="page-desc">A 30-second check-in to notice recurring patterns over time. Everything stays strictly inside your browser.</p>
+          </div>
+
+          <div class="grid-2" style="align-items: start; margin-bottom: 20px;">
+            <!-- Check-In Form -->
+            <div class="card">
+              <h2 class="card-title">30-Second Check-In</h2>
+              <p class="card-subtitle">No essays needed—just tap what fits best.</p>
+
+              <form id="anchorForm">
+                <div class="form-field">
+                  <label class="form-label">How did I feel before?</label>
+                  <div class="chip-group" id="beforeChips"></div>
+                </div>
+
+                <div class="form-field">
+                  <label class="form-label">How did I feel right after?</label>
+                  <div class="chip-group" id="afterChips"></div>
+                </div>
+
+                <div class="form-field">
+                  <label class="form-label" for="triggerSelect">Recurring pattern or trigger</label>
+                  <select id="triggerSelect" class="select">
+                    <option value="Shifting goalposts">Shifting goalposts</option>
+                    <option value="Sudden urgency">Sudden urgency</option>
+                    <option value="Silent treatment">Silent treatment</option>
+                    <option value="Blame reversal">Blame reversal</option>
+                    <option value="Minimizing my feelings">Minimizing my feelings</option>
+                    <option value="None / Neutral">None / Neutral</option>
+                  </select>
+                </div>
+
+                <div class="form-field">
+                  <label class="form-label" for="entryNote">Optional short note</label>
+                  <textarea id="entryNote" class="textarea" placeholder="A brief fact to remember clearly..."></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Save Entry</button>
+              </form>
+            </div>
+
+            <!-- Visual Pattern Summary -->
+            <div class="card">
+              <h2 class="card-title">Visual Pattern Summary</h2>
+              <p class="card-subtitle" id="summarySubtitle">Log a few moments to see gentle trends.</p>
+
+              <div style="margin-bottom: 20px;">
+                <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--slate); margin-bottom: 10px;">After Feelings</div>
+                <div id="afterBars"></div>
+              </div>
+
+              <div style="margin-bottom: 22px;">
+                <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--slate); margin-bottom: 10px;">Recurring Triggers</div>
+                <div id="triggerBars"></div>
+              </div>
+
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; padding-top: 14px; border-top: 1px solid var(--border);">
+                <button type="button" class="btn btn-secondary btn-sm" id="loadSamplesBtn">Load Sample Entries</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="exportJsonBtn">Export JSON</button>
+                <button type="button" class="btn btn-clay btn-sm" id="clearAllDataBtn">Clear All Data</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Logged Entries -->
+          <div class="card">
+            <h2 class="card-title">Recent Entries</h2>
+            <p class="card-subtitle">Stored locally in this browser only.</p>
+            <div class="stack" id="entriesList" style="gap: 10px;"></div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             TAB 4: RECLAIMING SELF
+             =============================================================== -->
+        <section id="tab-reclaim" class="tab-panel hidden">
+          <div class="page-header">
+            <div class="page-eyebrow">Module 4 &bull; Agency &amp; Restoration</div>
+            <h1 class="page-title">Reclaiming Self</h1>
+            <p class="page-desc">Practical scripts, gentle prompts, and quiet readiness steps to reconnect with your own voice.</p>
+          </div>
+
+          <!-- Micro-Boundaries Lab -->
+          <div class="card" style="margin-bottom: 20px;">
+            <h2 class="card-title">Micro-Boundaries Lab</h2>
+            <p class="card-subtitle">Low-stakes phrases you can keep on hand and copy whenever you need them.</p>
+            <div class="grid-2" id="scriptsGrid"></div>
+          </div>
+
+          <div class="grid-2" style="align-items: start;">
+            <!-- Who Was I? Journal -->
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px;">
+                <div>
+                  <h2 class="card-title">“Who Was I?” Reconnection</h2>
+                  <p class="card-subtitle" style="margin-bottom: 0;">Gentle journaling saved locally.</p>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="cyclePromptBtn">Next Prompt</button>
+              </div>
+              <div id="journalPrompt" style="font-family: var(--font-serif); font-size: 1.05rem; color: var(--sage-dark); background: var(--sage-light); padding: 14px; border-radius: 12px; margin-bottom: 12px;"></div>
+              <textarea id="journalTextarea" class="textarea" style="min-height: 150px;" placeholder="Write freely for your eyes only..."></textarea>
+              <div id="journalSavedStatus" style="font-size: 0.76rem; color: var(--slate); margin-top: 8px;">Auto-saves locally as you type.</div>
+            </div>
+
+            <!-- Quiet Readiness Compass -->
+            <div class="card">
+              <h2 class="card-title">Quiet Readiness Compass</h2>
+              <p class="card-subtitle">Optional, practical steps you can take at your own pace.</p>
+              <div class="stack" id="readinessList" style="gap: 10px;"></div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <footer class="footer">
+        <div><strong>Clear Mind</strong> &bull; Private, browser-local sanctuary. Zero external tracking.</div>
+        <div>If you ever feel in immediate physical danger, contact local emergency services or a trusted support line.</div>
+      </footer>
     </div>
   </div>
 
-  <!-- Main Content Area -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+  <!-- Pause & Breathe 60s Modal -->
+  <div class="modal-overlay hidden" id="pauseModal" role="dialog" aria-modal="true" aria-labelledby="pauseModalTitle">
+    <div class="modal-box">
+      <div class="page-eyebrow" style="margin-bottom: 4px;">60-Second Reset</div>
+      <h2 id="pauseModalTitle" style="font-family: var(--font-serif); font-size: 1.6rem; font-weight: 400; margin-bottom: 8px;">Pause &amp; Breathe</h2>
+      <p style="font-size: 0.88rem; color: var(--slate); margin-bottom: 22px;">Drop your shoulders. Unclench your jaw. Let the next minute belong only to you.</p>
 
-    <!-- ===================== VIEW: OVERVIEW / HOME ===================== -->
-    <section id="view-home" class="space-y-8">
-      <!-- Hero Card with Layered Sunrise Mountain SVG -->
-      <div class="bg-white rounded-3xl border border-cream-200 shadow-sm overflow-hidden">
-        <div class="grid lg:grid-cols-12 gap-0">
-          <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
-            <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-slateink-800 leading-tight mb-4">
-              Pause &amp; Process
-            </h1>
-            <div class="space-y-3.5 text-slateink-500 text-sm sm:text-base leading-relaxed mb-7 max-w-xl">
-              <p>Begin by taking the time and space to heal from everything that happened.</p>
-              <p>This is your safe space to be gentle and patient with yourself while you find your way forward.</p>
-              <p>Recover your sense of self that you lost along the way.</p>
-              <p class="font-hand text-2xl sm:text-3xl text-sage-700 pt-1">You can and you will.</p>
-            </div>
-            <div class="flex flex-wrap gap-3">
-              <button onclick="navigateTo('library')" class="px-5 py-3 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-medium text-sm shadow-sm transition-all active:scale-95">
-                Explore Study Library →
-              </button>
-              <button onclick="navigateTo('checklists')" class="px-5 py-3 rounded-xl bg-cream-100 hover:bg-cream-200 text-slateink-700 border border-cream-300 font-medium text-sm transition-all active:scale-95">
-                Open Checklists
-              </button>
-            </div>
-          </div>
-
-          <!-- Soothing Nature Illustration Panel -->
-          <div class="lg:col-span-5 bg-sage-50 p-6 sm:p-8 flex flex-col justify-between border-t lg:border-t-0 lg:border-l border-sage-100 relative overflow-hidden">
-            <svg viewBox="0 0 400 180" class="w-full h-36 sm:h-40 rounded-2xl mb-4" aria-hidden="true">
-              <rect width="400" height="180" rx="16" fill="#F7F4EC"/>
-              <circle cx="290" cy="62" r="34" fill="#F5E1D6"/>
-              <circle cx="290" cy="62" r="22" fill="#EBC2AE" opacity="0.7"/>
-              <path d="M0 135 Q90 80 190 125 T400 110 L400 180 L0 180 Z" fill="#C5D8C9" opacity="0.65"/>
-              <path d="M0 150 Q120 110 240 142 T400 130 L400 180 L0 180 Z" fill="#9FBEA6" opacity="0.7"/>
-              <path d="M0 165 Q160 138 300 162 T400 152 L400 180 L0 180 Z" fill="#598263" opacity="0.5"/>
-            </svg>
-            <div class="space-y-3" id="home-progress-snapshot"></div>
-          </div>
+      <div style="display: flex; justify-content: center; margin-bottom: 18px;">
+        <div class="breath-circle" id="modalBreathCircle" style="width: 128px; height: 128px;">
+          <div class="breath-phase" id="modalBreathPhase">Inhale</div>
+          <div class="breath-count" id="modalTimer">60</div>
         </div>
       </div>
 
-      <!-- Interactive 4-4-6 Breathing Widget -->
-      <div class="bg-sage-50/80 rounded-3xl border border-sage-200 p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
-        <div class="text-center md:text-left max-w-md">
-          <span class="font-hand text-2xl text-sage-700 block mb-1">Take a gentle pause</span>
-          <h2 class="font-serif text-xl sm:text-2xl font-semibold text-slateink-800">4-4-6 Grounding Breath</h2>
-          <p class="text-sm text-slateink-500 mt-1.5">Feeling overwhelmed? Breathe in for 4s, hold for 4s, and exhale slowly for 6s to calm your nervous system.</p>
-          <button id="breath-toggle-btn" onclick="toggleBreathing()" class="mt-4 px-5 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-sm font-medium shadow-sm transition-all">
-            Start Breathing
-          </button>
-        </div>
-        <div class="relative w-40 h-40 flex items-center justify-center flex-shrink-0">
-          <div class="absolute inset-0 rounded-full bg-sage-200/50"></div>
-          <div id="breath-circle" class="breath-circle w-20 h-20 rounded-full bg-sage-400/70 flex items-center justify-center shadow-inner">
-            <span id="breath-label" class="text-xs font-semibold text-white text-center px-2">Ready</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- 3-Phase Roadmap -->
-      <div>
-        <h2 class="font-serif text-2xl font-semibold text-slateink-800 mb-1">The 3-Phase Healing Roadmap</h2>
-        <p class="text-sm text-slateink-500 mb-5">Tap any phase to open its interactive checklist.</p>
-        <div class="grid md:grid-cols-3 gap-5">
-          <button onclick="openChecklistPhase('victim')" class="text-left group bg-white rounded-2xl border border-cream-200 hover:border-terracotta-200 p-6 shadow-sm hover:shadow-md transition-all">
-            <div class="flex items-center justify-between mb-3">
-              <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-terracotta-50 text-terracotta-600 border border-terracotta-100">Phase 1</span>
-              <span class="text-2xl">🕯️</span>
-            </div>
-            <h3 class="font-serif text-xl font-semibold text-slateink-800 mb-1">Identify</h3>
-            <p class="text-sm text-slateink-500 leading-relaxed">Spot red flags, trust your memory, and release self-blame.</p>
-          </button>
-
-          <button onclick="openChecklistPhase('survivor')" class="text-left group bg-white rounded-2xl border border-cream-200 hover:border-sage-300 p-6 shadow-sm hover:shadow-md transition-all">
-            <div class="flex items-center justify-between mb-3">
-              <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-sage-50 text-sage-700 border border-sage-200">Phase 2</span>
-              <span class="text-2xl">🌊</span>
-            </div>
-            <h3 class="font-serif text-xl font-semibold text-slateink-800 mb-1">Stabilize</h3>
-            <p class="text-sm text-slateink-500 leading-relaxed">Set firm boundaries, break trauma bonds, and protect your peace.</p>
-          </button>
-
-          <button onclick="openChecklistPhase('thrive')" class="text-left group bg-white rounded-2xl border border-cream-200 hover:border-sage-400 p-6 shadow-sm hover:shadow-md transition-all">
-            <div class="flex items-center justify-between mb-3">
-              <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-cream-100 text-sage-800 border border-sage-200">Phase 3</span>
-              <span class="text-2xl">🪷</span>
-            </div>
-            <h3 class="font-serif text-xl font-semibold text-slateink-800 mb-1">Thrive</h3>
-            <p class="text-sm text-slateink-500 leading-relaxed">Rebuild self-trust, welcome safe love, and reclaim your joy.</p>
-          </button>
-        </div>
-      </div>
-
-      <!-- 6 Study Pillars -->
-      <div>
-        <div class="flex items-end justify-between mb-4">
-          <div>
-            <h2 class="font-serif text-2xl font-semibold text-slateink-800">The 6 Study Pillars</h2>
-            <p class="text-sm text-slateink-500 mt-0.5">Bite-sized, plain-language cards.</p>
-          </div>
-          <button onclick="navigateTo('library')" class="text-sm font-medium text-sage-600 hover:text-sage-700 hidden sm:inline">View all →</button>
-        </div>
-        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" id="home-study-grid"></div>
-      </div>
-    </section>
-
-    <!-- ===================== VIEW: STUDY LIBRARY ===================== -->
-    <section id="view-library" class="hidden space-y-6">
-      <div class="bg-white rounded-3xl border border-cream-200 p-6 sm:p-8 shadow-sm">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
-          <div>
-            <h1 class="font-serif text-2xl sm:text-3xl font-semibold text-slateink-800">Study Library</h1>
-            <p class="text-sm text-slateink-500 mt-1">Short comparisons &amp; grounding reminders.</p>
-          </div>
-          <div class="relative w-full md:w-80">
-            <svg class="w-4 h-4 text-slateink-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" /></svg>
-            <input id="library-search" type="text" placeholder="Search (e.g., gaslighting, DARVO)..." oninput="handleLibrarySearch(this.value)" class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-cream-50 border border-cream-300 focus:border-sage-400 focus:ring-2 focus:ring-sage-100 outline-none text-sm text-slateink-700" />
-            <button id="clear-search-btn" onclick="clearLibrarySearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slateink-400 hover:text-slateink-700">✕</button>
-          </div>
-        </div>
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="library-category-tabs"></div>
-      </div>
-      <div id="library-results" class="space-y-4"></div>
-    </section>
-
-    <!-- ===================== VIEW: PHASE CHECKLISTS ===================== -->
-    <section id="view-checklists" class="hidden space-y-6">
-      <div class="bg-white rounded-3xl border border-cream-200 p-6 sm:p-8 shadow-sm">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 class="font-serif text-2xl sm:text-3xl font-semibold text-slateink-800">Phase Checklists</h1>
-            <p class="text-sm text-slateink-500 mt-1">Track your steps privately across each phase.</p>
-          </div>
-          <div class="flex items-center gap-2 text-xs text-sage-700 bg-sage-50 border border-sage-200 px-3 py-2 rounded-xl w-fit">
-            <span class="w-2 h-2 rounded-full bg-sage-500"></span>
-            <span>Auto-saved locally</span>
-          </div>
-        </div>
-        <div class="grid grid-cols-3 gap-2 sm:gap-3 mt-6" id="checklist-phase-tabs"></div>
-      </div>
-      <div id="checklist-content" class="bg-white rounded-3xl border border-cream-200 p-5 sm:p-8 shadow-sm"></div>
-    </section>
-  </main>
-
-  <!-- Reset Confirmation Modal -->
-  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slateink-800/40 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-cream-200 shadow-xl max-w-sm w-full p-6 space-y-4">
-      <h3 class="font-serif text-lg font-semibold text-slateink-800">Reset this checklist?</h3>
-      <p class="text-sm text-slateink-500 leading-relaxed">This clears checked items, custom steps, and notes for this phase only.</p>
-      <div class="flex items-center justify-end gap-2 pt-2">
-        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slateink-600 bg-cream-100 hover:bg-cream-200">Cancel</button>
-        <button id="confirm-reset-btn" class="px-4 py-2 rounded-xl text-sm font-medium text-white bg-terracotta-500 hover:bg-terracotta-600">Yes, reset</button>
-      </div>
+      <button type="button" class="btn btn-primary" id="closePauseModalBtn">I feel steadier</button>
     </div>
   </div>
 
-  <!-- Footer -->
-  <footer class="border-t border-cream-200 bg-cream-100/60 mt-12">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slateink-500">
-      <p class="text-center sm:text-left"><strong>Recover</strong> — Educational support, not a substitute for professional care.</p>
+  <!-- Quick Exit Neutral Decoy Screen -->
+  <div class="decoy-screen hidden" id="decoyScreen">
+    <div class="decoy-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e5e7eb; padding-bottom: 16px; margin-bottom: 20px;">
+        <div>
+          <h1 style="font-size: 1.35rem; font-weight: 700;">Local Weather &amp; Week Notes</h1>
+          <p style="font-size: 0.85rem; color: #6b7280;">Updated today &bull; Partly cloudy</p>
+        </div>
+        <div style="font-size: 1.8rem; font-weight: 700; color: #374151;">22&deg;C</div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-bottom: 24px;">
+        <div style="background: #f9fafb; padding: 12px; border-radius: 10px;"><strong>Today</strong><br><span style="color:#6b7280;">22&deg; / 17&deg;</span></div>
+        <div style="background: #f9fafb; padding: 12px; border-radius: 10px;"><strong>Tomorrow</strong><br><span style="color:#6b7280;">24&deg; / 18&deg;</span></div>
+        <div style="background: #f9fafb; padding: 12px; border-radius: 10px;"><strong>Wednesday</strong><br><span style="color:#6b7280;">21&deg; / 16&deg;</span></div>
+      </div>
+      <h2 style="font-size: 1rem; font-weight: 600; margin-bottom: 8px;">Simple Vegetable Soup Recipe</h2>
+      <p style="font-size: 0.9rem; color: #4b5563; line-height: 1.6; margin-bottom: 24px;">
+        Saut&eacute; 1 diced onion, 2 carrots, and 2 celery stalks in olive oil for 6 minutes. Add garlic, thyme, 1 can diced tomatoes, and 4 cups vegetable broth. Simmer for 25 minutes and season with salt and pepper.
+      </p>
+      <button type="button" class="btn btn-secondary btn-sm" id="returnFromDecoyBtn" style="opacity: 0.5;">Return</button>
     </div>
-  </footer>
+  </div>
+
+  <!-- Toast Message -->
+  <div class="toast hidden" id="toast"></div>
 
   <script>
-    /* 1. STUDY LIBRARY DATA */
-    const STUDY_SECTIONS = [
-      {
-        id: 'manipulation', title: 'Manipulation Tactics', shortTitle: 'Manipulation', icon: '🧩', badge: 'Everyday Red Flags',
-        description: 'Tools used to confuse your memory or shift blame onto you.',
-        items: [
-          { term: 'Gaslighting', summary: 'Making you doubt your own memory or sanity.', looksLike: 'They deny things they said or tell you that you are "too sensitive."', example: '"I never promised that. You always make up stories."', grounding: 'Your memory is real. Keep private notes with dates.' },
-          { term: 'Guilt-Tripping', summary: 'Using your kindness to control your choices.', looksLike: 'When you say no, they act deeply hurt or list past favors.', example: '"After all I did for you, you won’t give up your weekend?"', grounding: 'Saying no does not make you a bad person.' },
-          { term: 'Moving the Goalposts', summary: 'Changing the rules right after you meet them.', looksLike: 'You meet a demand, and they instantly find a new flaw.', example: '"Sure, you came home early, but now I don’t like your tone."', grounding: 'The goal isn’t resolution—it’s keeping you chasing approval.' },
-          { term: 'Love Bombing', summary: 'Overwhelming affection early on to build fast dependence.', looksLike: 'Grand promises and rushing commitment before trust is built.', example: '"You’re my soulmate. Let’s move in together right away."', grounding: 'Real care grows steadily and respects your pace.' },
-          { term: 'Silent Treatment', summary: 'Punishing you by withdrawing warmth and speech.', looksLike: 'Icing you out for days instead of asking for a calm break.', example: 'Ignoring you completely after you raise a concern.', grounding: 'Healthy space has a return time. Cold silence is control.' },
-          { term: 'Weaponized Incompetence', summary: 'Acting bad at simple tasks so you take over.', looksLike: 'Repeatedly "forgetting" basic shared chores.', example: '"I just don’t know how to use the washer like you do."', grounding: 'If they can learn work tasks, they can learn home tasks.' },
-          { term: 'DARVO', summary: 'Deny, Attack, and Reverse Victim and Offender.', looksLike: 'They deny harm, attack you, and act like the victim.', example: '"I didn’t yell! You’re the one attacking me."', grounding: 'Notice if you leave apologizing for your own reaction.' }
-        ]
-      },
-      {
-        id: 'propaganda', title: 'Propaganda Techniques', shortTitle: 'Propaganda', icon: '📢', badge: 'Persuasion & Control',
-        description: 'Persuasion tools used to bypass calm critical thinking.',
-        items: [
-          { term: 'Fear Mongering', summary: 'Exaggerating worst-case scenarios to force obedience.', looksLike: 'Warning terrible things will happen if you step away.', example: '"If you leave, nobody else will ever put up with you."', grounding: 'Pause and ask: is this fact, or fear steering me?' },
-          { term: 'Us vs. Them', summary: 'Creating a common enemy to isolate you.', looksLike: 'Painting friends or family as jealous or untrustworthy.', example: '"Your friends don’t want us happy. Just us against the world."', grounding: 'Healthy relationships welcome your support system.' },
-          { term: 'Repetition', summary: 'Repeating a lie until it feels true.', looksLike: 'Hearing the same harsh label every week.', example: 'Being told "you’re impossible" until you believe it.', grounding: 'Familiarity is not proof.' },
-          { term: 'Loaded Language', summary: 'Dramatic words used to trigger shame.', looksLike: 'Replacing neutral facts with extreme labels.', example: 'Calling a normal boundary "betrayal."', grounding: 'Strip away the drama and look at the plain facts.' },
-          { term: 'Bandwagon', summary: 'Claiming "everyone agrees" to outnumber you.', looksLike: 'Using vague group opinions to pressure you.', example: '"Everyone in the family thinks you’re overreacting."', grounding: 'Your feelings deserve respect even if others disagree.' },
-          { term: 'False Dilemma', summary: 'Forcing an unfair either/or choice.', looksLike: 'Removing all healthy middle ground.', example: '"Drop this right now, or we’re completely done."', grounding: 'Real life almost always has a third option.' }
-        ]
-      },
-      {
-        id: 'narcissistic', title: 'Narcissistic Patterns', shortTitle: 'Narcissistic', icon: '🪞', badge: 'Relationship Cycles',
-        description: 'Self-centered cycles built around image and control.',
-        items: [
-          { term: 'Grandiosity & Entitlement', summary: 'Expecting special treatment above others.', looksLike: 'Dominating talks and resenting your spotlight.', example: 'Getting angry when you need care on a big day.', grounding: 'Both people’s needs matter equally.' },
-          { term: 'Lack of Empathy', summary: 'Dismissing how their actions affect you.', looksLike: 'Changing the subject when you hurt or cry.', example: '"Well, imagine how hard MY week has been."', grounding: 'Believe consistent actions over sweet words.' },
-          { term: 'Idealize–Devalue–Discard', summary: 'Pedestal, criticism, then pulling away.', looksLike: 'Switching from adoration to coldness on repeat.', example: '"You’re perfect" turning into "Nothing is good enough."', grounding: 'The cycle reflects their pattern, not your worth.' },
-          { term: 'Triangulation', summary: 'Bringing a third person in to spark jealousy.', looksLike: 'Comparing you to an ex, friend, or family member.', example: '"My ex never complained about things like this."', grounding: 'Direct talks happen between two people.' },
-          { term: 'Hoovering', summary: 'Sucking you back in right as you pull away.', looksLike: 'Sudden apologies or fake emergencies after a boundary.', example: '"I finally see my mistakes—one more chance, please."', grounding: 'Real change is proven quietly over months.' },
-          { term: 'Projection', summary: 'Accusing you of what they are doing.', looksLike: 'Calling you dishonest while hiding secrets.', example: 'Accusing you of plotting when they are lying.', grounding: 'Sometimes an accusation is a confession.' }
-        ]
-      },
-      {
-        id: 'coercive', title: 'Coercive Control', shortTitle: 'Coercive Control', icon: '🔒', badge: 'Safety & Autonomy',
-        description: 'Patterns that shrink your freedom and independence.',
-        items: [
-          { term: 'Isolation', summary: 'Cutting you off from loved ones.', looksLike: 'Starting fights whenever you plan to see friends.', example: '"I don’t want your sister around us anymore."', grounding: 'Quietly reconnect with one trusted person.' },
-          { term: 'Surveillance', summary: 'Tracking your phone, messages, or location.', looksLike: 'Demanding passwords or questioning every minute.', example: '"Turn on your location 24/7 if you have nothing to hide."', grounding: 'Privacy is a basic human right.' },
-          { term: 'Financial Control', summary: 'Restricting money so leaving feels impossible.', looksLike: 'Hiding accounts or giving a strict allowance.', example: 'Demanding receipts for every grocery item.', grounding: 'Financial awareness is a step toward safety.' },
-          { term: 'Walking on Eggshells', summary: 'Unpredictable moods keeping you anxious.', looksLike: 'Constant tension about what will set them off.', example: 'Stomach dropping when keys turn in the door.', grounding: 'You deserve a home where you can exhale.' },
-          { term: 'Sleep Deprivation', summary: 'Keeping you tired so you can’t think clearly.', looksLike: 'Picking long arguments late at night.', example: 'Refusing to let you sleep until you agree.', grounding: 'Rest is essential for clear judgment.' }
-        ]
-      },
-      {
-        id: 'conditioning', title: 'Psychological Conditioning', shortTitle: 'Conditioning', icon: '🧠', badge: 'Why It’s Hard',
-        description: 'How the brain gets wired into confusing highs and lows.',
-        items: [
-          { term: 'Trauma Bond', summary: 'Cruelty mixed with sudden warmth creates craving.', looksLike: 'Relief after pain feels like intense love.', example: 'Cold days followed by one affectionate apology.', grounding: 'A trauma bond is brain chemistry, not true love.' },
-          { term: 'Emotional Triggers', summary: 'Body panics at neutral sounds or tones.', looksLike: 'A sigh or notification makes your heart race.', example: 'Jumping when anyone slightly raises their voice.', grounding: 'With safety, your nervous system can unlearn panic.' },
-          { term: 'Learned Helplessness', summary: 'Feeling stuck after past efforts failed.', looksLike: 'Thinking "nothing I do will make a difference."', example: 'Stopping dreams because everything felt exhausting.', grounding: 'Small daily choices rebuild your agency.' },
-          { term: 'Sunk Cost Fallacy', summary: 'Staying only because of past years invested.', looksLike: 'Fearing past time was "wasted" if you leave.', example: 'Holding on hoping month one returns.', grounding: 'Staying longer only spends future peace.' },
-          { term: 'Fawn Response', summary: 'Over-pleasing and apologizing to stay safe.', looksLike: 'Saying yes automatically to keep the calm.', example: 'Smiling and agreeing just to avoid tension.', grounding: 'Fawning was smart survival—you can pause before saying yes.' }
-        ]
-      },
-      {
-        id: 'attachment', title: 'Psychology of Attachment', shortTitle: 'Attachment', icon: '🤝', badge: 'Healing & Connection',
-        description: 'How we respond to closeness—and how to build security.',
-        items: [
-          { term: 'Secure Attachment', summary: 'Comfortable with closeness and calm repair.', looksLike: 'Shares needs openly and respects boundaries.', example: '"I’m upset, and I care about us. Let’s talk calmly."', grounding: 'Security is a learnable skill.' },
-          { term: 'Anxious Attachment', summary: 'Fears abandonment; seeks frequent reassurance.', looksLike: 'Over-analyzing text tones or silence.', example: 'Panicking when a reply takes longer than usual.', grounding: 'Silence does not automatically mean danger.' },
-          { term: 'Avoidant Attachment', summary: 'Pulls away to stay safe from hurt.', looksLike: 'Shutting down during emotional talks.', example: 'Leaving the room when talks get vulnerable.', grounding: 'Letting safe people close can feel safe over time.' },
-          { term: 'Disorganized Attachment', summary: 'Craves closeness yet fears it brings hurt.', looksLike: 'Push-pull feelings shaped by unpredictability.', example: 'Wanting comfort and wanting to run away at once.', grounding: 'Go slow. Consistency helps your body trust.' },
-          { term: 'Earned Security', summary: 'You are never locked into your past.', looksLike: 'Self-soothing and choosing consistent people.', example: 'Three slow breaths before reacting.', grounding: 'Built one honest boundary at a time.' }
-        ]
-      }
-    ];
+    document.addEventListener("DOMContentLoaded", function () {
+      "use strict";
 
-    /* 2. PHASE CHECKLISTS DEFAULT DATA */
-    const DEFAULT_CHECKLISTS = {
-      victim: {
-        id: 'victim', phaseLabel: 'Phase 1', title: 'Identify — Spot Patterns & Reality-Check',
-        subtitle: 'Clarity is your first shield.', encouragement: 'Noticing a pattern means you are waking up to the truth.',
-        items: [
-          { id: 'v1', text: 'I notice when a talk leaves me confused or apologizing unfairly.' },
-          { id: 'v2', text: 'I trust my gut—even when called "too sensitive."' },
-          { id: 'v3', text: 'I can name at least two manipulation tactics I experienced.' },
-          { id: 'v4', text: 'Someone else’s anger or control is their choice, not my fault.' },
-          { id: 'v5', text: 'I keep private, factual notes in a safe place.' },
-          { id: 'v6', text: 'I know at least one safe person or helpline I can trust.' }
-        ]
-      },
-      survivor: {
-        id: 'survivor', phaseLabel: 'Phase 2', title: 'Stabilize — Protect Your Peace',
-        subtitle: 'Shift from analyzing to grounding and protecting your energy.', encouragement: 'Small boundaries are huge victories.',
-        items: [
-          { id: 's1', text: 'I use brief, calm "Grey Rock" responses when provoked.' },
-          { id: 's2', text: 'I stop over-explaining to someone who refuses to listen.' },
-          { id: 's3', text: 'I recognize trauma bond cravings as brain chemistry.' },
-          { id: 's4', text: 'I have a quiet safety plan (documents, contacts, funds).' },
-          { id: 's5', text: 'I practice daily nervous system resets without guilt.' },
-          { id: 's6', text: 'I let myself grieve while accepting who they really are.' }
-        ]
-      },
-      thrive: {
-        id: 'thrive', phaseLabel: 'Phase 3', title: 'Thrive — Rebuild & Grow',
-        subtitle: 'Move into a life defined by your own values and joy.', encouragement: 'Now you get to decide what brings you joy.',
-        items: [
-          { id: 't1', text: 'I reconnect with hobbies and parts of myself I had to hide.' },
-          { id: 't2', text: 'I trust myself to make everyday choices independently.' },
-          { id: 't3', text: 'I say "no" kindly without drowning in guilt.' },
-          { id: 't4', text: 'I recognize green flags: consistency, warmth, respect.' },
-          { id: 't5', text: 'I forgive my past self—I did the best I could then.' },
-          { id: 't6', text: 'I welcome people who celebrate my growth and calm.' }
-        ]
-      }
-    };
+      /* ===================================================================
+         UTILITIES
+         =================================================================== */
+      const $ = (sel) => document.querySelector(sel);
+      const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
-    /* 3. STATE & LOCALSTORAGE */
-    const STORAGE_KEY = 'clarity_reclaim_state_v1';
-    let appState = {
-      activeView: 'home', activeCategory: 'manipulation', searchQuery: '', activePhase: 'victim',
-      checked: {}, customItems: { victim: [], survivor: [], thrive: [] }, notes: { victim: '', survivor: '', thrive: '' }
-    };
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          appState.checked = parsed.checked || {};
-          appState.customItems = parsed.customItems || { victim: [], survivor: [], thrive: [] };
-          appState.notes = parsed.notes || { victim: '', survivor: '', thrive: '' };
-        }
-      } catch (e) {}
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          checked: appState.checked, customItems: appState.customItems, notes: appState.notes
-        }));
-      } catch (e) {}
-    }
-
-    /* 4. SIDE DRAWER CONTROLS */
-    function openDrawer() {
-      const links = document.getElementById('drawer-study-links');
-      links.innerHTML = STUDY_SECTIONS.map(sec => `
-        <button onclick="openStudyCategory('${sec.id}'); closeDrawer();" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-slateink-700 hover:bg-sage-50 hover:text-sage-700 transition-colors">
-          <span>${sec.icon}</span><span>${sec.title}</span>
-        </button>
-      `).join('');
-      document.getElementById('side-drawer').classList.remove('-translate-x-full');
-      const bd = document.getElementById('drawer-backdrop');
-      bd.classList.remove('opacity-0', 'pointer-events-none');
-    }
-
-    function closeDrawer() {
-      document.getElementById('side-drawer').classList.add('-translate-x-full');
-      const bd = document.getElementById('drawer-backdrop');
-      bd.classList.add('opacity-0', 'pointer-events-none');
-    }
-
-    /* 5. BREATHING 4-4-6 WIDGET */
-    let breathTimer = null;
-    let breathRunning = false;
-    function toggleBreathing() {
-      const btn = document.getElementById('breath-toggle-btn');
-      const circle = document.getElementById('breath-circle');
-      const label = document.getElementById('breath-label');
-      if (breathRunning) {
-        breathRunning = false;
-        clearTimeout(breathTimer);
-        btn.textContent = 'Start Breathing';
-        label.textContent = 'Ready';
-        circle.style.transform = 'scale(1)';
-        return;
-      }
-      breathRunning = true;
-      btn.textContent = 'Pause';
-      const runCycle = () => {
-        if (!breathRunning) return;
-        label.textContent = 'Breathe in… 4s';
-        circle.style.transition = 'transform 4s ease-in-out';
-        circle.style.transform = 'scale(1.65)';
-        breathTimer = setTimeout(() => {
-          if (!breathRunning) return;
-          label.textContent = 'Hold… 4s';
-          breathTimer = setTimeout(() => {
-            if (!breathRunning) return;
-            label.textContent = 'Exhale… 6s';
-            circle.style.transition = 'transform 6s ease-in-out';
-            circle.style.transform = 'scale(1)';
-            breathTimer = setTimeout(runCycle, 6000);
-          }, 4000);
-        }, 4000);
+      const STORAGE_KEYS = {
+        entries: "anchor_signal_entries_v2",
+        journal: "anchor_signal_journal_v2",
+        readiness: "anchor_signal_readiness_v2"
       };
-      runCycle();
-    }
 
-    /* 6. NAVIGATION & RENDERING */
-    function navigateTo(view) {
-      appState.activeView = view;
-      ['home', 'library', 'checklists'].forEach(v => {
-        const el = document.getElementById(`view-${v}`);
-        if (el) el.classList.toggle('hidden', v !== view);
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $("#toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+      }
+
+      function safeReadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function safeWriteJSON(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+          /* ignore storage quota issues */
+        }
+      }
+
+      function copyText(text, onDone) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(onDone).catch(() => fallbackCopy(text, onDone));
+        } else {
+          fallbackCopy(text, onDone);
+        }
+      }
+
+      function fallbackCopy(text, onDone) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+        } catch (e) { /* ignore */ }
+        document.body.removeChild(ta);
+        onDone();
+      }
+
+      /* ===================================================================
+         NAVIGATION, SIDEBAR DRAWER & SAFETY CONTROLS
+         =================================================================== */
+      const sidebar = $("#sidebar");
+      const backdrop = $("#sidebarBackdrop");
+
+      function openDrawer() {
+        if (sidebar) sidebar.classList.add("open");
+        if (backdrop) backdrop.classList.remove("hidden");
+      }
+
+      function closeDrawer() {
+        if (sidebar) sidebar.classList.remove("open");
+        if (backdrop) backdrop.classList.add("hidden");
+      }
+
+      $("#openDrawerBtn")?.addEventListener("click", openDrawer);
+      $("#closeDrawerBtn")?.addEventListener("click", closeDrawer);
+      backdrop?.addEventListener("click", closeDrawer);
+
+      function switchTab(tabId) {
+        $$(".tab-panel").forEach((panel) => {
+          panel.classList.toggle("hidden", panel.id !== "tab-" + tabId);
+        });
+        $$(".nav-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-tab") === tabId);
+        });
+        closeDrawer();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      $$(".nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-tab");
+          if (target) switchTab(target);
+        });
       });
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const active = btn.dataset.nav === view;
-        btn.classList.toggle('bg-white', active);
-        btn.classList.toggle('text-sage-700', active);
-        btn.classList.toggle('shadow-sm', active);
-        btn.classList.toggle('text-slateink-500', !active);
-      });
-      if (view === 'home') renderHome();
-      if (view === 'library') renderLibrary();
-      if (view === 'checklists') renderChecklists();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
 
-    function openStudyCategory(catId) {
-      appState.activeCategory = catId;
-      appState.searchQuery = '';
-      const input = document.getElementById('library-search');
-      if (input) input.value = '';
-      navigateTo('library');
-    }
+      /* Pause & Breathe 60s Modal */
+      const pauseModal = $("#pauseModal");
+      const modalTimerEl = $("#modalTimer");
+      const modalPhaseEl = $("#modalBreathPhase");
+      const modalCircleEl = $("#modalBreathCircle");
+      let modalInterval = null;
+      let modalSeconds = 60;
 
-    function openChecklistPhase(phaseId) {
-      appState.activePhase = phaseId;
-      navigateTo('checklists');
-    }
+      function openPauseModal() {
+        closeDrawer();
+        modalSeconds = 60;
+        if (modalTimerEl) modalTimerEl.textContent = "60";
+        if (modalPhaseEl) modalPhaseEl.textContent = "Inhale";
+        if (modalCircleEl) modalCircleEl.style.transform = "scale(1.22)";
+        pauseModal?.classList.remove("hidden");
 
-    function getPhaseProgress(phaseId) {
-      const all = [...DEFAULT_CHECKLISTS[phaseId].items, ...(appState.customItems[phaseId] || [])];
-      const done = all.filter(i => !!appState.checked[i.id]).length;
-      const total = all.length;
-      return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
-    }
-
-    function renderHome() {
-      const snap = document.getElementById('home-progress-snapshot');
-      snap.innerHTML = [
-        { id: 'victim', label: 'Phase 1: Identify', color: 'bg-terracotta-400' },
-        { id: 'survivor', label: 'Phase 2: Stabilize', color: 'bg-sage-500' },
-        { id: 'thrive', label: 'Phase 3: Thrive', color: 'bg-sage-700' },
-      ].map(p => {
-        const prog = getPhaseProgress(p.id);
-        return `
-          <div class="bg-white/85 rounded-xl p-3 border border-sage-100 cursor-pointer hover:bg-white transition-colors" onclick="openChecklistPhase('${p.id}')">
-            <div class="flex items-center justify-between text-xs font-medium mb-1.5">
-              <span class="text-slateink-700">${p.label}</span>
-              <span class="text-sage-700 font-semibold">${prog.pct}%</span>
-            </div>
-            <div class="w-full h-1.5 bg-cream-200 rounded-full overflow-hidden">
-              <div class="${p.color} h-full rounded-full transition-all duration-500" style="width:${prog.pct}%"></div>
-            </div>
-          </div>`;
-      }).join('');
-
-      document.getElementById('home-study-grid').innerHTML = STUDY_SECTIONS.map(sec => `
-        <button onclick="openStudyCategory('${sec.id}')" class="text-left group bg-white rounded-2xl border border-cream-200 hover:border-sage-300 p-5 shadow-sm hover:shadow-md transition-all">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-2xl">${sec.icon}</span>
-            <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-cream-100 text-slateink-500">${sec.items.length} cards</span>
-          </div>
-          <h3 class="font-serif font-semibold text-slateink-800 text-lg group-hover:text-sage-700">${sec.title}</h3>
-          <p class="text-xs text-slateink-500 mt-1">${sec.description}</p>
-        </button>`).join('');
-    }
-
-    function handleLibrarySearch(val) {
-      appState.searchQuery = val.trim().toLowerCase();
-      document.getElementById('clear-search-btn').classList.toggle('hidden', !appState.searchQuery);
-      renderLibraryResults();
-    }
-    function clearLibrarySearch() {
-      appState.searchQuery = '';
-      document.getElementById('library-search').value = '';
-      document.getElementById('clear-search-btn').classList.add('hidden');
-      renderLibraryResults();
-    }
-    function selectCategory(catId) { appState.activeCategory = catId; renderLibrary(); }
-    function toggleAccordion(el) {
-      const item = el.closest('.accordion-item');
-      item.setAttribute('data-open', item.getAttribute('data-open') === 'true' ? 'false' : 'true');
-    }
-
-    function renderLibrary() {
-      document.getElementById('library-category-tabs').innerHTML = STUDY_SECTIONS.map(sec => {
-        const active = sec.id === appState.activeCategory && !appState.searchQuery;
-        return `<button onclick="selectCategory('${sec.id}')" class="whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all ${active ? 'bg-sage-600 text-white border-sage-600 shadow-sm' : 'bg-cream-50 text-slateink-600 border-cream-200 hover:bg-sage-50'}"><span>${sec.icon}</span><span>${sec.shortTitle}</span></button>`;
-      }).join('');
-      renderLibraryResults();
-    }
-
-    function renderLibraryResults() {
-      const container = document.getElementById('library-results');
-      const q = appState.searchQuery;
-      if (q) {
-        const matches = [];
-        STUDY_SECTIONS.forEach(sec => sec.items.forEach(item => {
-          if (`${item.term} ${item.summary} ${item.looksLike} ${item.example} ${item.grounding}`.toLowerCase().includes(q)) {
-            matches.push({ section: sec, item });
+        clearInterval(modalInterval);
+        modalInterval = setInterval(() => {
+          modalSeconds -= 1;
+          if (modalSeconds <= 0) {
+            closePauseModal();
+            showToast("Pause complete. Take your time.");
+            return;
           }
-        }));
-        container.innerHTML = matches.length
-          ? `<div class="space-y-3">${matches.map((m, i) => buildAccordionCard(m.item, m.section.title, i === 0)).join('')}</div>`
-          : `<div class="bg-white rounded-2xl border border-cream-200 p-8 text-center text-sm text-slateink-500">No matches for "${escapeHtml(q)}".</div>`;
-        return;
+          if (modalTimerEl) modalTimerEl.textContent = String(modalSeconds);
+          const cycle = (60 - modalSeconds) % 10;
+          if (cycle < 4) {
+            if (modalPhaseEl) modalPhaseEl.textContent = "Inhale";
+            if (modalCircleEl) modalCircleEl.style.transform = "scale(1.22)";
+          } else {
+            if (modalPhaseEl) modalPhaseEl.textContent = "Exhale";
+            if (modalCircleEl) modalCircleEl.style.transform = "scale(0.92)";
+          }
+        }, 1000);
       }
-      const sec = STUDY_SECTIONS.find(s => s.id === appState.activeCategory) || STUDY_SECTIONS[0];
-      container.innerHTML = `
-        <div class="bg-sage-50 border border-sage-100 rounded-2xl p-5 flex items-center justify-between gap-3">
-          <div>
-            <h2 class="font-serif text-xl font-semibold text-slateink-800">${sec.icon} ${sec.title}</h2>
-            <p class="text-sm text-sage-800/80 mt-0.5">${sec.description}</p>
-          </div>
-          <span class="hidden sm:inline text-xs font-medium px-3 py-1 rounded-full bg-white text-sage-700 border border-sage-200">${sec.badge}</span>
-        </div>
-        <div class="space-y-3">${sec.items.map((item, i) => buildAccordionCard(item, null, i === 0)).join('')}</div>`;
-    }
 
-    function buildAccordionCard(item, sectionBadge, defaultOpen) {
-      return `
-        <div class="accordion-item bg-white rounded-2xl border border-cream-200 shadow-sm overflow-hidden" data-open="${defaultOpen ? 'true' : 'false'}">
-          <button onclick="toggleAccordion(this)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4">
-            <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <h3 class="font-serif font-semibold text-slateink-800 text-base sm:text-lg">${item.term}</h3>
-                ${sectionBadge ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-cream-100 text-slateink-500">${sectionBadge}</span>` : ''}
-              </div>
-              <p class="text-sm text-slateink-500 mt-0.5">${item.summary}</p>
-            </div>
-            <svg class="accordion-chevron w-5 h-5 text-sage-500 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
-          </button>
-          <div class="accordion-content"><div class="accordion-inner">
-            <div class="px-5 pb-5 pt-2 border-t border-cream-100 grid md:grid-cols-3 gap-3 text-sm">
-              <div class="bg-cream-50 rounded-xl p-4 border border-cream-200/70">
-                <h4 class="text-[11px] font-semibold uppercase tracking-wide text-slateink-500 mb-1">What it looks like</h4>
-                <p class="text-slateink-700">${item.looksLike}</p>
-              </div>
-              <div class="bg-terracotta-50/70 rounded-xl p-4 border border-terracotta-100">
-                <h4 class="text-[11px] font-semibold uppercase tracking-wide text-terracotta-600 mb-1">Example</h4>
-                <p class="text-slateink-700 italic">${item.example}</p>
-              </div>
-              <div class="bg-sage-50 rounded-xl p-4 border border-sage-100">
-                <h4 class="text-[11px] font-semibold uppercase tracking-wide text-sage-700 mb-1">Reality Check</h4>
-                <p class="font-hand text-xl text-sage-800 leading-snug">${item.grounding}</p>
-              </div>
-            </div>
-          </div></div>
-        </div>`;
-    }
+      function closePauseModal() {
+        clearInterval(modalInterval);
+        pauseModal?.classList.add("hidden");
+      }
 
-    function selectPhase(pid) { appState.activePhase = pid; renderChecklists(); }
-    function toggleCheck(id) { appState.checked[id] = !appState.checked[id]; saveState(); renderChecklists(); }
-    function addCustomItem(e) {
-      e.preventDefault();
-      const input = document.getElementById('new-custom-item');
-      const text = input.value.trim();
-      if (!text) return;
-      appState.customItems[appState.activePhase].push({ id: `custom_${Date.now()}`, text });
-      input.value = '';
-      saveState();
-      renderChecklists();
-    }
-    function deleteCustomItem(id) {
-      appState.customItems[appState.activePhase] = appState.customItems[appState.activePhase].filter(i => i.id !== id);
-      delete appState.checked[id];
-      saveState();
-      renderChecklists();
-    }
-    function savePhaseNote(val) { appState.notes[appState.activePhase] = val; saveState(); }
+      $("#pauseModalBtn")?.addEventListener("click", openPauseModal);
+      $("#mobilePauseBtn")?.addEventListener("click", openPauseModal);
+      $("#closePauseModalBtn")?.addEventListener("click", closePauseModal);
+      pauseModal?.addEventListener("click", (e) => {
+        if (e.target === pauseModal) closePauseModal();
+      });
 
-    let phaseToReset = null;
-    function openResetModal(phaseId) {
-      phaseToReset = phaseId;
-      document.getElementById('confirm-modal').classList.remove('hidden');
-      document.getElementById('confirm-reset-btn').onclick = () => {
-        if (phaseToReset) {
-          DEFAULT_CHECKLISTS[phaseToReset].items.forEach(i => delete appState.checked[i.id]);
-          (appState.customItems[phaseToReset] || []).forEach(i => delete appState.checked[i.id]);
-          appState.customItems[phaseToReset] = [];
-          appState.notes[phaseToReset] = '';
-          saveState();
-          renderChecklists();
-        }
-        closeConfirmModal();
+      /* Quick Exit Decoy */
+      const decoyScreen = $("#decoyScreen");
+      function triggerQuickExit() {
+        closeDrawer();
+        closePauseModal();
+        decoyScreen?.classList.remove("hidden");
+        document.title = "Local Weather & Notes";
+      }
+      $("#quickExitBtn")?.addEventListener("click", triggerQuickExit);
+      $("#mobileExitBtn")?.addEventListener("click", triggerQuickExit);
+      $("#returnFromDecoyBtn")?.addEventListener("click", () => {
+        decoyScreen?.classList.add("hidden");
+        document.title = "Clear Mind — Quiet Clarity & Co-Regulation";
+      });
+
+      /* ===================================================================
+         TAB 1: VISUAL BREATHING PACER
+         =================================================================== */
+      const BREATH_MODES = {
+        "46": [
+          { label: "Inhale", sec: 4, scale: 1.38 },
+          { label: "Exhale", sec: 6, scale: 0.92 }
+        ],
+        "box": [
+          { label: "Inhale", sec: 4, scale: 1.38 },
+          { label: "Hold", sec: 4, scale: 1.38 },
+          { label: "Exhale", sec: 4, scale: 0.92 },
+          { label: "Hold", sec: 4, scale: 0.92 }
+        ]
       };
-    }
-    function closeConfirmModal() { document.getElementById('confirm-modal').classList.add('hidden'); phaseToReset = null; }
 
-    function renderChecklists() {
-      const order = ['victim', 'survivor', 'thrive'];
-      const shortNames = { victim: 'Identity', survivor: 'Stabilize', thrive: 'Thrive' };
-      document.getElementById('checklist-phase-tabs').innerHTML = order.map(pid => {
-        const prog = getPhaseProgress(pid);
-        const active = pid === appState.activePhase;
-        const barColor = pid === 'victim' ? 'bg-terracotta-400' : (pid === 'survivor' ? 'bg-sage-500' : 'bg-sage-700');
-        return `
-          <button onclick="selectPhase('${pid}')" class="text-center p-2.5 sm:p-4 rounded-2xl border transition-all ${active ? 'bg-sage-50 border-sage-400 ring-2 ring-sage-100' : 'bg-cream-50 border-cream-200 hover:bg-cream-100'}">
-            <div class="flex items-center justify-center whitespace-nowrap overflow-hidden">
-              <span class="font-serif font-semibold text-slateink-800 text-xs sm:text-sm md:text-base whitespace-nowrap">${shortNames[pid]}</span>
+      let breathMode = "46";
+      let breathRunning = false;
+      let breathTimer = null;
+      let phaseIdx = 0;
+      let secLeft = 4;
+
+      const breathCircle = $("#breathCircle");
+      const breathPhase = $("#breathPhase");
+      const breathCount = $("#breathCount");
+      const breathToggleBtn = $("#breathToggleBtn");
+
+      function applyBreathPhase() {
+        const phase = BREATH_MODES[breathMode][phaseIdx];
+        if (breathPhase) breathPhase.textContent = phase.label;
+        if (breathCount) breathCount.textContent = String(secLeft);
+        if (breathCircle) {
+          breathCircle.style.transition = `transform ${phase.sec}s ease-in-out`;
+          breathCircle.style.transform = `scale(${phase.scale})`;
+        }
+      }
+
+      function stopBreathing() {
+        breathRunning = false;
+        clearInterval(breathTimer);
+        if (breathToggleBtn) breathToggleBtn.textContent = "Start Breathing";
+      }
+
+      function resetBreathing() {
+        stopBreathing();
+        phaseIdx = 0;
+        secLeft = BREATH_MODES[breathMode][0].sec;
+        if (breathPhase) breathPhase.textContent = "Ready";
+        if (breathCount) breathCount.textContent = "—";
+        if (breathCircle) {
+          breathCircle.style.transition = "transform 0.6s ease";
+          breathCircle.style.transform = "scale(1)";
+        }
+      }
+
+      function startBreathing() {
+        breathRunning = true;
+        if (breathToggleBtn) breathToggleBtn.textContent = "Pause";
+        secLeft = BREATH_MODES[breathMode][phaseIdx].sec;
+        applyBreathPhase();
+
+        breathTimer = setInterval(() => {
+          secLeft -= 1;
+          if (secLeft <= 0) {
+            phaseIdx = (phaseIdx + 1) % BREATH_MODES[breathMode].length;
+            secLeft = BREATH_MODES[breathMode][phaseIdx].sec;
+            applyBreathPhase();
+          } else {
+            if (breathCount) breathCount.textContent = String(secLeft);
+          }
+        }, 1000);
+      }
+
+      breathToggleBtn?.addEventListener("click", () => {
+        if (breathRunning) stopBreathing();
+        else startBreathing();
+      });
+
+      $("#breathResetBtn")?.addEventListener("click", resetBreathing);
+
+      $$(".mode-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          $$(".mode-pill").forEach((p) => p.classList.remove("active"));
+          pill.classList.add("active");
+          breathMode = pill.getAttribute("data-breath-mode") || "46";
+          resetBreathing();
+        });
+      });
+
+      /* ===================================================================
+         TAB 1: BORROW A STEADY VOICE
+         =================================================================== */
+      const STEADY_QUOTES = [
+        { tag: "Pacing", text: "You do not have to solve this entire situation tonight. You only need to get through the next ten minutes." },
+        { tag: "Clarity", text: "Confusion is a signal to pause and observe—not a sign that something is wrong with you." },
+        { tag: "Nervous System", text: "When your heart is racing, your only job is to settle your body. Big decisions can wait." },
+        { tag: "Self-Trust", text: "Your memory is allowed to be trusted. Your discomfort is allowed to matter." },
+        { tag: "Boundaries", text: "A healthy boundary does not need a ten-minute defense. Calm repetition is enough." },
+        { tag: "Biology", text: "Craving resolution during silence is often your nervous system seeking safety, not proof you should compromise your peace." },
+        { tag: "Gentleness", text: "You are allowed to take your time before responding to anyone." },
+        { tag: "Perspective", text: "Patterns speak much louder than promises made in a moment of urgency." },
+        { tag: "Restoration", text: "Every quiet moment you spend listening to yourself builds your strength back." }
+      ];
+
+      let quoteIdx = 0;
+      $("#nextQuoteBtn")?.addEventListener("click", () => {
+        quoteIdx = (quoteIdx + 1) % STEADY_QUOTES.length;
+        const item = STEADY_QUOTES[quoteIdx];
+        const qEl = $("#steadyQuote");
+        const tEl = $("#steadyTag");
+        if (qEl) qEl.textContent = `“${item.text}”`;
+        if (tEl) tEl.textContent = item.tag;
+      });
+
+      /* ===================================================================
+         TAB 1: 5-4-3-2-1 SENSORY GROUNDING (NUMBERS ONLY BUTTONS)
+         =================================================================== */
+      const GROUNDING_STEPS = [
+        { num: 5, title: "5 things you can see", desc: "Look gently around the room and notice five ordinary, neutral objects.", checks: [false, false, false, false, false], label: "Seen" },
+        { num: 4, title: "4 things you can touch", desc: "Notice textures within reach—your clothes, the chair, a cool surface.", checks: [false, false, false, false], label: "Touched" },
+        { num: 3, title: "3 things you can hear", desc: "Listen softly for faint background sounds, airflow, or distant movement.", checks: [false, false, false], label: "Heard" },
+        { num: 2, title: "2 things you can smell", desc: "Notice two scents in the air, or simply the neutrality of fresh air.", checks: [false, false], label: "Smelled" },
+        { num: 1, title: "1 thing grounding you right now", desc: "Press your feet into the floor or notice one calm taste or sensation.", checks: [false], label: "Grounded" }
+      ];
+
+      let activeGroundIdx = 0;
+
+      function renderGrounding() {
+        const numsWrap = $("#groundingNumbers");
+        const panel = $("#groundingPanel");
+        if (!numsWrap || !panel) return;
+
+        numsWrap.innerHTML = GROUNDING_STEPS.map((step, idx) => {
+          const allDone = step.checks.every(Boolean);
+          const classes = ["ground-num-btn"];
+          if (idx === activeGroundIdx) classes.push("active");
+          if (allDone) classes.push("done");
+          return `<button type="button" class="${classes.join(" ")}" data-g-idx="${idx}" aria-label="Step ${step.num}">${step.num}</button>`;
+        }).join("");
+
+        numsWrap.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeGroundIdx = Number(btn.getAttribute("data-g-idx"));
+            renderGrounding();
+          });
+        });
+
+        const current = GROUNDING_STEPS[activeGroundIdx];
+        panel.innerHTML = `
+          <div class="grounding-prompt-title">${current.title}</div>
+          <div class="grounding-prompt-desc">${current.desc}</div>
+          <div class="grounding-checks">
+            ${current.checks.map((done, ci) => `
+              <button type="button" class="ground-check-item ${done ? "checked" : ""}" data-check-idx="${ci}">
+                <span>${done ? "✓" : "○"}</span>
+                <span>${current.label} ${ci + 1}</span>
+              </button>
+            `).join("")}
+          </div>
+        `;
+
+        panel.querySelectorAll(".ground-check-item").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const ci = Number(btn.getAttribute("data-check-idx"));
+            GROUNDING_STEPS[activeGroundIdx].checks[ci] = !GROUNDING_STEPS[activeGroundIdx].checks[ci];
+            renderGrounding();
+          });
+        });
+      }
+
+      renderGrounding();
+
+      /* ===================================================================
+         TAB 2: PATTERN DECODER
+         =================================================================== */
+      const DECODER_CATEGORIES = ["All", "Fog & Mirror", "Cycles & Scripts", "Coercive Control", "Noise & Urgency", "Attachment Biology"];
+
+      const DECODER_CARDS = [
+        {
+          id: "d1",
+          category: "Fog & Mirror",
+          title: "Memory Shifting & Rewriting",
+          cue: "How it feels in your body: Sudden fogginess, questioning your own memory, urge to check old messages.",
+          sounds: "“That never happened,” “You’re imagining things,” or “You always twist what I say.”",
+          mechanics: "Repeated contradiction of clear facts gradually erodes self-trust so the listener begins relying on the other person to define reality.",
+          grounding: "Quietly jot down key facts right after a conversation. Steady clarity grows from consistent notes, not from winning an argument."
+        },
+        {
+          id: "d2",
+          category: "Fog & Mirror",
+          title: "Blame Reversal",
+          cue: "How it feels in your body: Tightness in the chest, apologizing for something that hurt you.",
+          sounds: "“Look how upset you made me by bringing this up,” or “If you hadn't reacted, I wouldn't have said that.”",
+          mechanics: "The focus shifts away from the original issue onto your reaction to it, turning a calm boundary into something you have to defend.",
+          grounding: "Mentally separate the two topics: the original concern can remain valid even while emotions are high."
+        },
+        {
+          id: "d3",
+          category: "Cycles & Scripts",
+          title: "The Idealize–Devalue–Reset Loop",
+          cue: "How it feels in your body: Emotional whiplash, longing for how warm things felt at the very beginning.",
+          sounds: "Alternating between intense praise (“No one gets me like you”) and sudden coldness, followed by a brief reset with no real repair.",
+          mechanics: "Unpredictable warmth creates high anticipation. Without genuine accountability, the loop tends to repeat on a shorter timeline.",
+          grounding: "Notice the whole cycle over weeks rather than measuring safety only during the warm moments."
+        },
+        {
+          id: "d4",
+          category: "Coercive Control",
+          title: "Invisible Rules & Autonomy Shrinking",
+          cue: "How it feels in your body: Walking on eggshells, rehearsing simple requests before speaking.",
+          sounds: "Subtle guilt about seeing friends, constant check-ins framed as “just worrying,” or quiet penalties for resting.",
+          mechanics: "Over time, daily choices around time, money, rest, and friendships become narrower to keep the peace.",
+          grounding: "Use the Autonomy Wheel below to spot which areas feel spacious and which feel quietly constricted."
+        },
+        {
+          id: "d5",
+          category: "Noise & Urgency",
+          title: "Manufactured Urgency",
+          cue: "How it feels in your body: Rushed breathing, feeling like you are not allowed to think overnight.",
+          sounds: "“I need an answer right now,” or “If you really cared, you wouldn't hesitate.”",
+          mechanics: "Artificial time pressure limits access to calm reflection, nudging people toward quick compliance.",
+          grounding: "Healthy requests survive a night of rest. Practice saying, “I need until tomorrow to think clearly about this.”"
+        },
+        {
+          id: "d6",
+          category: "Attachment Biology",
+          title: "Why Stepping Away Feels Like Danger",
+          cue: "How it feels in your body: Heavy ache in the stomach, strong pull to fix things immediately.",
+          sounds: "Internal script: “Maybe if I just explain it better, everything will feel calm again.”",
+          mechanics: "Intermittent relief after stress triggers strong dopamine and cortisol loops. That pull is biology trying to soothe uncertainty—not proof that the dynamic is healthy.",
+          grounding: "Name it kindly: “This is my nervous system looking for relief.” Use breathing and grounding before acting."
+        }
+      ];
+
+      let activeFilter = "All";
+      const openCardIds = new Set(["d1"]);
+      const cardInnerTabs = {};
+
+      function renderDecoder() {
+        const filtersEl = $("#decoderFilters");
+        const listEl = $("#decoderList");
+        if (!filtersEl || !listEl) return;
+
+        filtersEl.innerHTML = DECODER_CATEGORIES.map((cat) => `
+          <button type="button" class="filter-pill ${cat === activeFilter ? "active" : ""}" data-cat="${cat}">${cat}</button>
+        `).join("");
+
+        filtersEl.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeFilter = btn.getAttribute("data-cat") || "All";
+            renderDecoder();
+          });
+        });
+
+        const visible = activeFilter === "All"
+          ? DECODER_CARDS
+          : DECODER_CARDS.filter((c) => c.category === activeFilter);
+
+        listEl.innerHTML = visible.map((card) => {
+          const isOpen = openCardIds.has(card.id);
+          const inner = cardInnerTabs[card.id] || "sounds";
+          const innerText = card[inner];
+          return `
+            <article class="decoder-card ${isOpen ? "open" : ""}">
+              <button type="button" class="decoder-header" data-card-toggle="${card.id}">
+                <div>
+                  <span class="decoder-cat">${card.category}</span>
+                  <div class="decoder-title">${card.title}</div>
+                  <div class="decoder-body-cue">${card.cue}</div>
+                </div>
+                <span class="decoder-chevron">&#9662;</span>
+              </button>
+              <div class="decoder-content">
+                <div class="inner-tabs">
+                  <button type="button" class="inner-tab-btn ${inner === "sounds" ? "active" : ""}" data-inner="${card.id}:sounds">What It Sounds Like</button>
+                  <button type="button" class="inner-tab-btn ${inner === "mechanics" ? "active" : ""}" data-inner="${card.id}:mechanics">The Mechanics</button>
+                  <button type="button" class="inner-tab-btn ${inner === "grounding" ? "active" : ""}" data-inner="${card.id}:grounding">Healthy Grounding</button>
+                </div>
+                <p class="inner-tab-text">${innerText}</p>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        listEl.querySelectorAll("[data-card-toggle]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-card-toggle");
+            if (openCardIds.has(id)) openCardIds.delete(id);
+            else openCardIds.add(id);
+            renderDecoder();
+          });
+        });
+
+        listEl.querySelectorAll("[data-inner]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const [id, tabKey] = (btn.getAttribute("data-inner") || "").split(":");
+            cardInnerTabs[id] = tabKey;
+            renderDecoder();
+          });
+        });
+      }
+
+      renderDecoder();
+
+      /* Autonomy Wheel (Live Inline SVG Radar) */
+      const WHEEL_AXES = [
+        { key: "time", label: "Time", value: 6 },
+        { key: "money", label: "Money", value: 7 },
+        { key: "friends", label: "Friendships", value: 5 },
+        { key: "opinions", label: "Opinions", value: 5 },
+        { key: "rest", label: "Rest", value: 6 }
+      ];
+
+      function renderAutonomyWheel() {
+        const slidersWrap = $("#wheelSliders");
+        const svg = $("#autonomySvg");
+        if (!slidersWrap || !svg) return;
+
+        if (!slidersWrap.children.length) {
+          slidersWrap.innerHTML = WHEEL_AXES.map((axis, idx) => `
+            <div class="slider-row">
+              <div class="slider-label-row">
+                <span>${axis.label}</span>
+                <span id="wheelVal-${idx}" style="color: var(--sage-dark);">${axis.value}/10</span>
+              </div>
+              <input type="range" min="1" max="10" value="${axis.value}" data-axis-idx="${idx}" />
             </div>
-            <div class="w-full h-1.5 bg-cream-200 rounded-full overflow-hidden mt-2"><div class="${barColor} h-full rounded-full" style="width:${prog.pct}%"></div></div>
-          </button>`;
-      }).join('');
+          `).join("");
 
-      const phase = DEFAULT_CHECKLISTS[appState.activePhase];
-      const prog = getPhaseProgress(phase.id);
-      const customs = appState.customItems[phase.id] || [];
-      const barColor = phase.id === 'victim' ? 'bg-terracotta-400' : (phase.id === 'survivor' ? 'bg-sage-500' : 'bg-sage-700');
+          slidersWrap.querySelectorAll("input[type='range']").forEach((input) => {
+            input.addEventListener("input", () => {
+              const idx = Number(input.getAttribute("data-axis-idx"));
+              const val = Number(input.value);
+              WHEEL_AXES[idx].value = val;
+              const lbl = $("#wheelVal-" + idx);
+              if (lbl) lbl.textContent = `${val}/10`;
+              drawRadarSvg();
+            });
+          });
+        }
 
-      document.getElementById('checklist-content').innerHTML = `
-        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-cream-200">
-          <div>
-            <h2 class="font-serif text-xl sm:text-2xl font-semibold text-slateink-800">${phase.title}</h2>
-            <p class="text-sm text-slateink-500 mt-0.5">${phase.subtitle}</p>
+        drawRadarSvg();
+      }
+
+      function drawRadarSvg() {
+        const svg = $("#autonomySvg");
+        if (!svg) return;
+        const cx = 130, cy = 130, maxR = 88;
+        const count = WHEEL_AXES.length;
+
+        const pointAt = (i, ratio) => {
+          const angle = (-Math.PI / 2) + (i * 2 * Math.PI) / count;
+          return [cx + Math.cos(angle) * maxR * ratio, cy + Math.sin(angle) * maxR * ratio];
+        };
+
+        let markup = "";
+        [0.25, 0.5, 0.75, 1].forEach((r) => {
+          const pts = WHEEL_AXES.map((_, i) => pointAt(i, r).join(",")).join(" ");
+          markup += `<polygon points="${pts}" fill="none" stroke="#E2DDD3" stroke-width="1" />`;
+        });
+
+        WHEEL_AXES.forEach((axis, i) => {
+          const [x, y] = pointAt(i, 1);
+          const [lx, ly] = pointAt(i, 1.24);
+          markup += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#E2DDD3" stroke-width="1" />`;
+          markup += `<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" fill="#636E72" font-size="11" font-weight="600">${axis.label}</text>`;
+        });
+
+        const dataPts = WHEEL_AXES.map((axis, i) => pointAt(i, axis.value / 10).join(",")).join(" ");
+        markup += `<polygon points="${dataPts}" fill="rgba(92, 122, 107, 0.28)" stroke="#5C7A6B" stroke-width="2" />`;
+
+        WHEEL_AXES.forEach((axis, i) => {
+          const [dx, dy] = pointAt(i, axis.value / 10);
+          markup += `<circle cx="${dx}" cy="${dy}" r="4" fill="#5C7A6B" />`;
+        });
+
+        svg.innerHTML = markup;
+      }
+
+      renderAutonomyWheel();
+
+      /* ===================================================================
+         TAB 3: REALITY ANCHOR (PRIVATE PATTERN TRACKER)
+         =================================================================== */
+      const BEFORE_OPTIONS = ["Steady", "Tired", "Anxious", "Hopeful"];
+      const AFTER_OPTIONS = ["Clear", "Confused", "Small", "Guilty", "Energized"];
+
+      let selectedBefore = "Steady";
+      let selectedAfter = "Confused";
+      let entries = safeReadJSON(STORAGE_KEYS.entries, []);
+
+      function renderChips() {
+        const bWrap = $("#beforeChips");
+        const aWrap = $("#afterChips");
+        if (bWrap) {
+          bWrap.innerHTML = BEFORE_OPTIONS.map((opt) =>
+            `<button type="button" class="choice-chip ${opt === selectedBefore ? "selected" : ""}" data-before="${opt}">${opt}</button>`
+          ).join("");
+          bWrap.querySelectorAll("button").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              selectedBefore = btn.getAttribute("data-before");
+              renderChips();
+            });
+          });
+        }
+        if (aWrap) {
+          aWrap.innerHTML = AFTER_OPTIONS.map((opt) =>
+            `<button type="button" class="choice-chip ${opt === selectedAfter ? "selected-clay" : ""}" data-after="${opt}">${opt}</button>`
+          ).join("");
+          aWrap.querySelectorAll("button").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              selectedAfter = btn.getAttribute("data-after");
+              renderChips();
+            });
+          });
+        }
+      }
+
+      function renderAnchorData() {
+        const subtitle = $("#summarySubtitle");
+        const afterBars = $("#afterBars");
+        const triggerBars = $("#triggerBars");
+        const listEl = $("#entriesList");
+        const total = entries.length;
+
+        if (subtitle) {
+          subtitle.textContent = total === 0
+            ? "Log a few moments to see gentle trends."
+            : `Based on ${total} saved ${total === 1 ? "entry" : "entries"} on this device.`;
+        }
+
+        const countMap = (key) => {
+          const map = {};
+          entries.forEach((e) => {
+            map[e[key]] = (map[e[key]] || 0) + 1;
+          });
+          return Object.entries(map).sort((a, b) => b[1] - a[1]);
+        };
+
+        const renderBars = (el, rows, isClay) => {
+          if (!el) return;
+          if (!rows.length) {
+            el.innerHTML = `<div style="font-size:0.84rem; color: var(--slate);">No entries yet.</div>`;
+            return;
+          }
+          el.innerHTML = rows.map(([label, count]) => {
+            const pct = Math.round((count / total) * 100);
+            return `
+              <div class="bar-row">
+                <div class="bar-meta"><span>${label}</span><span>${count} (${pct}%)</span></div>
+                <div class="bar-track"><div class="bar-fill ${isClay ? "clay" : ""}" style="width: ${pct}%;"></div></div>
+              </div>
+            `;
+          }).join("");
+        };
+
+        renderBars(afterBars, countMap("after"), true);
+        renderBars(triggerBars, countMap("trigger"), false);
+
+        if (listEl) {
+          if (!entries.length) {
+            listEl.innerHTML = `<div style="font-size:0.88rem; color: var(--slate); padding: 8px 0;">Your private log is currently empty.</div>`;
+            return;
+          }
+          listEl.innerHTML = entries.map((item) => `
+            <div class="entry-item">
+              <div>
+                <div class="entry-badges">
+                  <span class="badge">Before: ${item.before}</span>
+                  <span class="badge badge-clay">After: ${item.after}</span>
+                  <span class="badge badge-sage">${item.trigger}</span>
+                </div>
+                ${item.note ? `<div style="font-size:0.88rem; color: var(--charcoal); margin-bottom:4px;">${escapeHtml(item.note)}</div>` : ""}
+                <div style="font-size:0.74rem; color: var(--slate);">${item.date}</div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" data-del-id="${item.id}" aria-label="Delete entry">Delete</button>
+            </div>
+          `).join("");
+
+          listEl.querySelectorAll("[data-del-id]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const id = btn.getAttribute("data-del-id");
+              entries = entries.filter((e) => e.id !== id);
+              safeWriteJSON(STORAGE_KEYS.entries, entries);
+              renderAnchorData();
+              showToast("Entry removed.");
+            });
+          });
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      $("#anchorForm")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const trigger = $("#triggerSelect")?.value || "None / Neutral";
+        const note = ($("#entryNote")?.value || "").trim();
+        entries.unshift({
+          id: String(Date.now()),
+          before: selectedBefore,
+          after: selectedAfter,
+          trigger,
+          note,
+          date: new Date().toLocaleDateString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
+        });
+        safeWriteJSON(STORAGE_KEYS.entries, entries);
+        if ($("#entryNote")) $("#entryNote").value = "";
+        renderAnchorData();
+        showToast("Entry saved locally.");
+      });
+
+      $("#loadSamplesBtn")?.addEventListener("click", () => {
+        const samples = [
+          { id: "s1", before: "Steady", after: "Guilty", trigger: "Blame reversal", note: "Brought up a small scheduling concern; ended up apologizing.", date: "Sample • 2 days ago" },
+          { id: "s2", before: "Hopeful", after: "Confused", trigger: "Shifting goalposts", note: "Agreed to plan A earlier, then told I misremembered.", date: "Sample • 4 days ago" },
+          { id: "s3", before: "Tired", after: "Small", trigger: "Sudden urgency", note: "Felt pressured to give an answer before I could rest.", date: "Sample • 6 days ago" },
+          { id: "s4", before: "Steady", after: "Clear", trigger: "None / Neutral", note: "Calm conversation with a trusted friend.", date: "Sample • 1 week ago" }
+        ];
+        entries = samples.concat(entries);
+        safeWriteJSON(STORAGE_KEYS.entries, entries);
+        renderAnchorData();
+        showToast("Sample entries loaded.");
+      });
+
+      $("#exportJsonBtn")?.addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(entries, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "clear-mind-log.json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Exported JSON file.");
+      });
+
+      $("#clearAllDataBtn")?.addEventListener("click", () => {
+        entries = [];
+        safeWriteJSON(STORAGE_KEYS.entries, entries);
+        renderAnchorData();
+        showToast("All logged entries cleared.");
+      });
+
+      renderChips();
+      renderAnchorData();
+
+      /* ===================================================================
+         TAB 4: RECLAIMING SELF
+         =================================================================== */
+      const SCRIPTS = [
+        { cat: "Pacing", text: "I need a night to think about that before I give you an answer." },
+        { cat: "Tone", text: "I'm not available for this conversation while voices are raised. We can try again when things are calm." },
+        { cat: "Clarity", text: "I hear your perspective, and I still remember it differently." },
+        { cat: "Energy", text: "I don't have the capacity for this tonight, so I'm going to rest." }
+      ];
+
+      const scriptsGrid = $("#scriptsGrid");
+      if (scriptsGrid) {
+        scriptsGrid.innerHTML = SCRIPTS.map((s, idx) => `
+          <div class="script-card">
+            <div>
+              <span class="decoder-cat" style="background: var(--sage-light); color: var(--sage-dark);">${s.cat}</span>
+              <div class="script-quote">“${s.text}”</div>
+            </div>
+            <div>
+              <button type="button" class="btn btn-secondary btn-sm" data-copy-idx="${idx}">Copy phrase</button>
+            </div>
           </div>
-          <button onclick="openResetModal('${phase.id}')" class="text-xs font-medium text-slateink-400 hover:text-terracotta-600 border border-cream-200 px-3 py-1.5 rounded-lg w-fit">Reset phase</button>
-        </div>
-        <div class="py-5">
-          <div class="flex items-center justify-between text-sm mb-2">
-            <span class="font-medium text-slateink-700">${prog.done} of ${prog.total} steps</span>
-            <span class="font-semibold text-sage-700">${prog.pct}% complete</span>
-          </div>
-          <div class="w-full h-2.5 bg-cream-100 rounded-full overflow-hidden border border-cream-200">
-            <div class="${barColor} h-full rounded-full transition-all duration-500" style="width:${prog.pct}%"></div>
-          </div>
-          <p class="font-hand text-2xl text-sage-700 mt-3 text-center bg-sage-50 rounded-xl py-2 px-4">${phase.encouragement}</p>
-        </div>
-        <div class="space-y-2.5 mb-6">
-          ${phase.items.map(i => buildChecklistRow(i, false)).join('')}
-          ${customs.map(i => buildChecklistRow(i, true)).join('')}
-        </div>
-        <form onsubmit="addCustomItem(event)" class="flex flex-col sm:flex-row gap-2 mb-6">
-          <input id="new-custom-item" type="text" placeholder="Add a personal step..." class="flex-1 px-4 py-2.5 rounded-xl bg-cream-50 border border-cream-300 focus:border-sage-400 outline-none text-sm" />
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-sm font-medium">+ Add step</button>
-        </form>
-        <div class="bg-cream-50 rounded-2xl border border-cream-200 p-4">
-          <label for="phase-notes" class="text-sm font-semibold text-slateink-700 block mb-2">Private Reflection Notes</label>
-          <textarea id="phase-notes" rows="3" oninput="savePhaseNote(this.value)" placeholder="Write thoughts or reminders for yourself..." class="w-full p-3 rounded-xl bg-white border border-cream-300 focus:border-sage-400 outline-none text-sm resize-y">${escapeHtml(appState.notes[phase.id] || '')}</textarea>
-        </div>`;
-    }
+        `).join("");
 
-    function buildChecklistRow(item, isCustom) {
-      const checked = !!appState.checked[item.id];
-      return `
-        <div class="flex items-start gap-3 p-3.5 rounded-xl border ${checked ? 'bg-sage-50/70 border-sage-200' : 'bg-cream-50/50 border-cream-200'}">
-          <button onclick="toggleCheck('${item.id}')" class="check-pop mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center flex-shrink-0 ${checked ? 'bg-sage-600 border-sage-600 text-white' : 'bg-white border-cream-300'}">
-            ${checked ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
-          </button>
-          <span onclick="toggleCheck('${item.id}')" class="flex-1 text-sm cursor-pointer ${checked ? 'line-through text-slateink-400' : 'text-slateink-700'}">${escapeHtml(item.text)}</span>
-          ${isCustom ? `<button onclick="deleteCustomItem('${item.id}')" class="text-slateink-400 hover:text-terracotta-500 text-xs">✕</button>` : ''}
-        </div>`;
-    }
+        scriptsGrid.querySelectorAll("[data-copy-idx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.getAttribute("data-copy-idx"));
+            copyText(SCRIPTS[idx].text, () => {
+              btn.textContent = "Copied!";
+              showToast("Phrase copied to clipboard.");
+              setTimeout(() => { btn.textContent = "Copy phrase"; }, 1800);
+            });
+          });
+        });
+      }
 
-    function escapeHtml(str) {
-      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
+      /* Who Was I? Prompts & Local Journal */
+      const JOURNAL_PROMPTS = [
+        "What is one small routine or hobby that used to bring you quiet joy?",
+        "When do you feel most like yourself—even if only for five minutes?",
+        "What is a compliment or kindness from a friend that still feels true about you?",
+        "If no one else's mood depended on your answer, how would you spend this weekend?"
+      ];
+      let promptIdx = 0;
+      const promptEl = $("#journalPrompt");
+      const journalTa = $("#journalTextarea");
+      const journalStatus = $("#journalSavedStatus");
 
-    window.addEventListener('DOMContentLoaded', () => { loadState(); navigateTo('home'); });
+      if (promptEl) promptEl.textContent = JOURNAL_PROMPTS[0];
+      if (journalTa) {
+        journalTa.value = localStorage.getItem(STORAGE_KEYS.journal) || "";
+        journalTa.addEventListener("input", () => {
+          try {
+            localStorage.setItem(STORAGE_KEYS.journal, journalTa.value);
+            if (journalStatus) journalStatus.textContent = "Saved locally just now.";
+          } catch (e) { /* ignore */ }
+        });
+      }
+
+      $("#cyclePromptBtn")?.addEventListener("click", () => {
+        promptIdx = (promptIdx + 1) % JOURNAL_PROMPTS.length;
+        if (promptEl) promptEl.textContent = JOURNAL_PROMPTS[promptIdx];
+      });
+
+      /* Quiet Readiness Compass Checklist */
+      const READINESS_ITEMS = [
+        "Save important contacts in a private notebook or secondary location",
+        "Review passwords and two-factor authentication on personal accounts",
+        "Keep a small personal copy of essential IDs and documents",
+        "Identify one trusted friend, family member, or support line to check in with",
+        "Notice one small daily decision you can make purely for yourself"
+      ];
+
+      let checkedReadiness = safeReadJSON(STORAGE_KEYS.readiness, {});
+      function renderReadiness() {
+        const list = $("#readinessList");
+        if (!list) return;
+        list.innerHTML = READINESS_ITEMS.map((text, idx) => {
+          const isChecked = Boolean(checkedReadiness[idx]);
+          return `
+            <label class="checklist-item ${isChecked ? "checked" : ""}">
+              <input type="checkbox" data-ready-idx="${idx}" ${isChecked ? "checked" : ""} />
+              <span style="font-size: 0.88rem;">${text}</span>
+            </label>
+          `;
+        }).join("");
+
+        list.querySelectorAll("input[type='checkbox']").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            const idx = cb.getAttribute("data-ready-idx");
+            checkedReadiness[idx] = cb.checked;
+            safeWriteJSON(STORAGE_KEYS.readiness, checkedReadiness);
+            renderReadiness();
+          });
+        });
+      }
+
+      renderReadiness();
+    });
   </script>
 </body>
 </html>
